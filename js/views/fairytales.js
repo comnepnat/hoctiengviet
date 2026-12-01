@@ -19,20 +19,26 @@ import {
   saveState
 } from '../services/storage.js';
 import {
-  resetAiVoiceSession,
+  acquireWakeLock,
   AI_VOICE_PRESETS,
+  resetAiVoiceSession,
+  clearMediaSession,
   getActiveVoiceInfo,
   getLastAiVoiceError,
   getVietnameseVoices,
   isAmbientLullabyPlaying,
   playBlob,
   playSfx,
+  prefetchAiParagraph,
+  releaseWakeLock,
   scoreVietnameseVoice,
   speakNaturalParagraph,
   speakText,
   startAmbientLullaby,
   stopAmbientLullaby,
-  stopSpeaking
+  stopSpeaking,
+  unlockBackgroundAudio,
+  updateMediaSession
 } from '../services/audio.js';
 import { startParentRecording, startToddlerListening, stopActiveListening } from '../services/voice.js';
 
@@ -62,6 +68,9 @@ export function renderFairyTalesView(container, { spawnStars, showToast, params 
   let activeParentRecorder = null;
   let isRecordingPage = false;
   let showVoicePanel = false;
+  let isBlackoutMode = false;
+  let blackoutEl = null;
+  let blackoutHoldInterval = null;
 
   const stopMic = () => {
     stopActiveListening();
@@ -82,6 +91,8 @@ export function renderFairyTalesView(container, { spawnStars, showToast, params 
     isAutoPlay = false;
     activeParaIdx = -1;
     stopSpeaking();
+    clearMediaSession();
+    updateBlackoutUI();
   };
 
   /** Bản kể ngắn: mặc định bật cho bé 18–30 tháng, Ba Mẹ có thể đổi */
@@ -94,6 +105,177 @@ export function renderFairyTalesView(container, { spawnStars, showToast, params 
     const page = story.pages[idx];
     if (!page) return [];
     return (isShortMode() && getShortPage(story.id, idx)) || page.paragraphs;
+  }
+
+  function handleVisibilityChange() {
+    if (isBlackoutMode && document.visibilityState === 'visible') {
+      acquireWakeLock();
+    }
+  }
+  document.addEventListener('visibilitychange', handleVisibilityChange);
+
+  function updateBlackoutUI() {
+    if (!blackoutEl || !isBlackoutMode) return;
+    const story = getStoryById(activeStoryId);
+    const isEnding = pageIndex >= story.pages.length;
+    const titleEl = blackoutEl.querySelector('#ft-blackout-title');
+    const subEl = blackoutEl.querySelector('#ft-blackout-sub');
+    const toggleBtn = blackoutEl.querySelector('#ft-blackout-toggle');
+
+    if (titleEl) titleEl.textContent = story.shortTitle;
+    if (subEl) {
+      subEl.textContent = isEnding
+        ? '🌙 Hết truyện rồi — Chúc bé ngủ thật ngon'
+        : isReading
+        ? `Đang kể · Trang ${pageIndex + 1} / ${story.pages.length}`
+        : `Đang tạm dừng · Trang ${pageIndex + 1} / ${story.pages.length}`;
+    }
+    if (toggleBtn) {
+      toggleBtn.textContent = isEnding
+        ? '🔁 Kể lại từ đầu'
+        : isReading
+        ? '⏸ Tạm dừng'
+        : '▶️ Tiếp tục kể';
+    }
+  }
+
+  function exitBlackoutMode() {
+    isBlackoutMode = false;
+    clearInterval(blackoutHoldInterval);
+    blackoutHoldInterval = null;
+    releaseWakeLock();
+    if (blackoutEl) {
+      blackoutEl.remove();
+      blackoutEl = null;
+    }
+  }
+
+  function enterBlackoutMode(story) {
+    unlockBackgroundAudio();
+    isBlackoutMode = true;
+    acquireWakeLock();
+
+    if (blackoutEl) blackoutEl.remove();
+    blackoutEl = document.createElement('div');
+    blackoutEl.id = 'ft-blackout-curtain';
+    blackoutEl.className = 'ft-blackout-curtain';
+    blackoutEl.setAttribute('role', 'dialog');
+    blackoutEl.setAttribute('aria-modal', 'true');
+    blackoutEl.setAttribute('aria-label', 'Chế độ Chỉ Nghe tắt màn hình');
+    blackoutEl.innerHTML = `
+      <div class="ft-blackout-inner">
+        <span class="ft-blackout-moon" aria-hidden="true">🌙</span>
+        <p id="ft-blackout-title" class="ft-blackout-title"></p>
+        <p id="ft-blackout-sub" class="ft-blackout-sub"></p>
+
+        <div class="ft-blackout-controls">
+          <button id="ft-blackout-toggle" type="button" class="ft-blackout-pill">⏸ Tạm dừng</button>
+        </div>
+
+        <div class="ft-blackout-unlock-wrap">
+          <button id="ft-blackout-unlock" type="button" class="ft-blackout-unlock-btn">
+            <span id="ft-blackout-unlock-fill" class="ft-blackout-unlock-fill"></span>
+            <span id="ft-blackout-unlock-text" class="ft-blackout-unlock-text">Giữ 1,5 giây để bật lại màn hình</span>
+          </button>
+          <p class="ft-blackout-hint">Màn hình đen giúp bé không nhìn sáng & không bấm nhầm</p>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(blackoutEl);
+
+    const toggleBtn = blackoutEl.querySelector('#ft-blackout-toggle');
+    toggleBtn.addEventListener('click', () => {
+      const curStory = getStoryById(activeStoryId);
+      if (pageIndex >= curStory.pages.length) {
+        pageIndex = 0;
+        renderReader(false);
+        narratePage(curStory, 0, true);
+      } else if (isReading) {
+        stopNarration();
+        updateParagraphHighlight(-1);
+        updatePlaybackButtons();
+      } else {
+        unlockBackgroundAudio();
+        narratePage(curStory, Math.max(0, activeParaIdx), true);
+      }
+      updateBlackoutUI();
+    });
+
+    const unlockBtn = blackoutEl.querySelector('#ft-blackout-unlock');
+    const fillEl = blackoutEl.querySelector('#ft-blackout-unlock-fill');
+    const textEl = blackoutEl.querySelector('#ft-blackout-unlock-text');
+
+    const resetHold = () => {
+      clearInterval(blackoutHoldInterval);
+      blackoutHoldInterval = null;
+      if (fillEl) fillEl.style.width = '0%';
+      if (textEl) textEl.textContent = 'Giữ 1,5 giây để bật lại màn hình';
+    };
+
+    const startHold = (e) => {
+      e.preventDefault();
+      resetHold();
+      const start = Date.now();
+      if (textEl) textEl.textContent = 'Đang bật màn hình...';
+      blackoutHoldInterval = setInterval(() => {
+        const pct = Math.min(100, ((Date.now() - start) / 1400) * 100);
+        if (fillEl) fillEl.style.width = `${pct}%`;
+        if (pct >= 100) {
+          exitBlackoutMode();
+        }
+      }, 40);
+    };
+
+    unlockBtn.addEventListener('pointerdown', startHold);
+    unlockBtn.addEventListener('pointerup', resetHold);
+    unlockBtn.addEventListener('pointerleave', resetHold);
+    unlockBtn.addEventListener('pointercancel', resetHold);
+
+    if (!isReading && pageIndex < story.pages.length) {
+      narratePage(story, 0, true);
+    }
+    updateBlackoutUI();
+  }
+
+  function syncStoryMediaSession(story, playbackState = 'playing') {
+    const page = story.pages[pageIndex];
+    updateMediaSession({
+      title: page ? `${story.shortTitle} · Trang ${pageIndex + 1}/${story.pages.length}` : story.title,
+      artist: 'Bi Bô · Truyện cổ tích cho bé',
+      album: story.title,
+      artworkSrc: story.image,
+      playbackState,
+      onPlay: () => {
+        if (!isReading) {
+          const curStory = getStoryById(activeStoryId);
+          if (pageIndex >= curStory.pages.length) pageIndex = 0;
+          narratePage(curStory, 0, true);
+        }
+      },
+      onPause: () => {
+        stopNarration();
+        updateParagraphHighlight(-1);
+        updatePlaybackButtons();
+      },
+      onStop: () => {
+        stopNarration();
+        updateParagraphHighlight(-1);
+        updatePlaybackButtons();
+      },
+      onPrev: () => {
+        if (pageIndex <= 0) return;
+        stopNarration();
+        pageIndex -= 1;
+        renderReader(false).then(() => narratePage(getStoryById(activeStoryId), 0, true));
+      },
+      onNext: () => {
+        const curStory = getStoryById(activeStoryId);
+        if (pageIndex >= curStory.pages.length - 1) return;
+        stopNarration();
+        pageIndex += 1;
+        renderReader(false).then(() => narratePage(curStory, 0, true));
+      }
+    });
   }
 
   function getStoryById(id) {
@@ -137,6 +319,8 @@ export function renderFairyTalesView(container, { spawnStars, showToast, params 
     isReading = true;
     isAutoPlay = autoContinue;
     updatePlaybackButtons();
+    syncStoryMediaSession(story, 'playing');
+    updateBlackoutUI();
 
     const page = story.pages[pageIndex];
     if (!page) {
@@ -167,7 +351,9 @@ export function renderFairyTalesView(container, { spawnStars, showToast, params 
         }
         isReading = false;
         isAutoPlay = false;
+        clearMediaSession();
         updatePlaybackButtons();
+        updateBlackoutUI();
         return;
       }
 
@@ -186,6 +372,14 @@ export function renderFairyTalesView(container, { spawnStars, showToast, params 
     for (let i = startPara; i < paragraphs.length; i++) {
       if (!stillActive()) return;
       updateParagraphHighlight(i);
+      // Tải trước đoạn kế tiếp (hoặc đoạn đầu trang sau) cho giọng AI để chạy nền mượt không bị ngắt
+      if (i + 1 < paragraphs.length) {
+        prefetchAiParagraph(paragraphs[i + 1]);
+      } else if (autoContinue && pageIndex + 1 < story.pages.length) {
+        const nextParas = pageParagraphs(story, pageIndex + 1);
+        if (nextParas[0]) prefetchAiParagraph(nextParas[0]);
+      }
+
       const ok = await speakNaturalParagraph(paragraphs[i], {
         rateOverride: rate,
         shouldContinue: stillActive
@@ -213,7 +407,9 @@ export function renderFairyTalesView(container, { spawnStars, showToast, params 
 
     isReading = false;
     isAutoPlay = false;
+    clearMediaSession();
     updatePlaybackButtons();
+    updateBlackoutUI();
   }
 
   async function advanceAutoStory(story, myToken) {
@@ -223,6 +419,7 @@ export function renderFairyTalesView(container, { spawnStars, showToast, params 
       playSfx('page');
       pageIndex += 1;
       await renderReader(false);
+      updateBlackoutUI();
       narratePage(story, 0, true);
     } else {
       await waitMs(650);
@@ -230,12 +427,19 @@ export function renderFairyTalesView(container, { spawnStars, showToast, params 
       pageIndex = story.pages.length;
       isReading = false;
       isAutoPlay = false;
+      clearMediaSession();
+      if (isBlackoutMode) {
+        // Nhả Wake Lock khi kể hết truyện để điện thoại có thể tự ngủ sau khi bé đã ngủ
+        releaseWakeLock();
+      }
       await renderReader(true);
+      updateBlackoutUI();
     }
   }
 
   /* ---------- LIBRARY VIEW ---------- */
   function renderLibrary() {
+    exitBlackoutMode();
     stopMic();
     stopPageRecorder();
     stopNarration();
@@ -468,6 +672,14 @@ export function renderFairyTalesView(container, { spawnStars, showToast, params 
               title="Kể ngắn (câu 3–7 từ) cho bé nhỏ, hoặc kể đầy đủ cho bé lớn"
             >
               ${isShortMode() ? '🧸 Kể ngắn' : '📖 Kể đầy đủ'}
+            </button>
+            <button
+              id="btn-ft-blackout"
+              type="button"
+              class="ft-mode-btn ft-mode-btn--blackout"
+              title="Tắt màn hình đen tuyền chỉ nghe kể chuyện, khóa cảm ứng cho bé"
+            >
+              🖤 Chỉ nghe
             </button>
           </div>
         </div>
@@ -715,6 +927,11 @@ export function renderFairyTalesView(container, { spawnStars, showToast, params 
       }
     });
 
+    container.querySelector('#btn-ft-blackout').addEventListener('click', () => {
+      playSfx('tap');
+      enterBlackoutMode(story);
+    });
+
     /* ---------- Wire Inline Natural Voice Drawer Events ---------- */
     if (showVoicePanel) {
       container.querySelector('#btn-ft-close-voice')?.addEventListener('click', () => {
@@ -822,6 +1039,7 @@ export function renderFairyTalesView(container, { spawnStars, showToast, params 
         updatePlaybackButtons();
         return;
       }
+      unlockBackgroundAudio();
       narratePage(story, 0, false);
     });
 
@@ -833,6 +1051,7 @@ export function renderFairyTalesView(container, { spawnStars, showToast, params 
         updatePlaybackButtons();
         return;
       }
+      unlockBackgroundAudio();
       narratePage(story, 0, true);
     });
 
@@ -993,9 +1212,12 @@ export function renderFairyTalesView(container, { spawnStars, showToast, params 
   }
 
   return () => {
+    document.removeEventListener('visibilitychange', handleVisibilityChange);
+    exitBlackoutMode();
     stopMic();
     stopPageRecorder();
     stopNarration();
     stopAmbientLullaby();
+    clearMediaSession();
   };
 }

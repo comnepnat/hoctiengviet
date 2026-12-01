@@ -334,6 +334,120 @@ export function getActiveVoiceInfo() {
   };
 }
 
+/* ---------- Persistent Audio Element for Background / Lock-Screen Playback ---------- */
+const SILENT_WAV_DATA_URI =
+  'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+
+let sharedAudioEl = null;
+let sharedAudioUrl = null;
+let activeWakeLock = null;
+
+function getSharedAudioEl() {
+  if (!sharedAudioEl) {
+    sharedAudioEl = new Audio();
+    sharedAudioEl.preload = 'auto';
+    sharedAudioEl.setAttribute('playsinline', '');
+  }
+  return sharedAudioEl;
+}
+
+/**
+ * Mở khóa thẻ <audio> duy nhất ngay trong thao tác chạm của người dùng
+ * để trình duyệt di động (iOS Safari / Android Chrome) cho phép phát liên tục khi khóa màn hình.
+ */
+export function unlockBackgroundAudio() {
+  try {
+    const audio = getSharedAudioEl();
+    if (!audio.src || audio.paused) {
+      audio.src = SILENT_WAV_DATA_URI;
+      audio.volume = 0.01;
+      const p = audio.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          audio.pause();
+          audio.volume = 1;
+        }).catch(() => {
+          audio.volume = 1;
+        });
+      }
+    }
+  } catch {
+    // Bỏ qua nếu môi trường không hỗ trợ Audio
+  }
+}
+
+export function updateMediaSession({
+  title = 'Bi Bô — Truyện cổ tích',
+  artist = 'Bi Bô · Học nói tự nhiên',
+  album = 'Truyện cổ tích cho bé',
+  artworkSrc = '',
+  playbackState = 'playing',
+  onPlay = null,
+  onPause = null,
+  onPrev = null,
+  onNext = null,
+  onStop = null
+} = {}) {
+  if (!('mediaSession' in navigator)) return;
+  try {
+    if (typeof MediaMetadata !== 'undefined') {
+      const artwork = artworkSrc
+        ? [{ src: new URL(artworkSrc, window.location.href).href, sizes: '512x512', type: 'image/jpeg' }]
+        : [];
+      navigator.mediaSession.metadata = new MediaMetadata({ title, artist, album, artwork });
+    }
+    navigator.mediaSession.playbackState = playbackState;
+
+    const bind = (action, handler) => {
+      try {
+        navigator.mediaSession.setActionHandler(action, handler || null);
+      } catch {
+        // Một số trình duyệt không hỗ trợ đủ mọi action
+      }
+    };
+    bind('play', onPlay);
+    bind('pause', onPause);
+    bind('previoustrack', onPrev);
+    bind('nexttrack', onNext);
+    bind('stop', onStop);
+  } catch {
+    // Không làm gián đoạn phát âm thanh nếu MediaSession lỗi
+  }
+}
+
+export function clearMediaSession() {
+  if (!('mediaSession' in navigator)) return;
+  try {
+    navigator.mediaSession.playbackState = 'none';
+    ['play', 'pause', 'previoustrack', 'nexttrack', 'stop'].forEach((a) => {
+      try {
+        navigator.mediaSession.setActionHandler(a, null);
+      } catch {}
+    });
+  } catch {}
+}
+
+export async function acquireWakeLock() {
+  if (!('wakeLock' in navigator) || activeWakeLock) return false;
+  try {
+    activeWakeLock = await navigator.wakeLock.request('screen');
+    activeWakeLock.addEventListener('release', () => {
+      activeWakeLock = null;
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function releaseWakeLock() {
+  if (!activeWakeLock) return;
+  try {
+    await activeWakeLock.release();
+  } catch {}
+  activeWakeLock = null;
+}
+
 export function stopSpeaking() {
   if (pendingSpeechResolve) {
     const fn = pendingSpeechResolve;
@@ -343,17 +457,26 @@ export function stopSpeaking() {
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();
   }
-  if (currentAudioEl) {
-    currentAudioEl.pause();
-    currentAudioEl = null;
+  if (sharedAudioEl) {
+    sharedAudioEl.onended = null;
+    sharedAudioEl.onerror = null;
+    sharedAudioEl.pause();
   }
+  if (sharedAudioUrl) {
+    URL.revokeObjectURL(sharedAudioUrl);
+    sharedAudioUrl = null;
+  }
+  currentAudioEl = null;
 }
 
 export function playBlob(blob, { playbackRate = 1 } = {}) {
   return new Promise((resolve) => {
     stopSpeaking();
+    const audio = getSharedAudioEl();
     const url = URL.createObjectURL(blob);
-    const audio = new Audio(url);
+    sharedAudioUrl = url;
+    audio.volume = 1;
+    audio.src = url;
     audio.playbackRate = playbackRate;
     currentAudioEl = audio;
 
@@ -361,7 +484,12 @@ export function playBlob(blob, { playbackRate = 1 } = {}) {
     const finish = (ok) => {
       if (settled) return;
       settled = true;
-      URL.revokeObjectURL(url);
+      audio.onended = null;
+      audio.onerror = null;
+      if (sharedAudioUrl === url) {
+        URL.revokeObjectURL(url);
+        sharedAudioUrl = null;
+      }
       if (currentAudioEl === audio) currentAudioEl = null;
       if (pendingSpeechResolve === finish) pendingSpeechResolve = null;
       resolve(ok);
@@ -379,6 +507,14 @@ let lastAiVoiceError = '';
 
 export function getLastAiVoiceError() {
   return lastAiVoiceError;
+}
+
+export function prefetchAiParagraph(text) {
+  const state = loadState();
+  if (!text || !state.voiceProvider || state.voiceProvider === 'browser' || !state.aiApiKey?.trim()) {
+    return;
+  }
+  fetchAiSpeechBlob(text, state).catch(() => {});
 }
 
 function buildCacheKey(provider, voiceId, text) {

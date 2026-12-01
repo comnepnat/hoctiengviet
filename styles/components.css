@@ -1875,6 +1875,109 @@
   color: #DDF2E2;
 }
 
+.ft-mode-btn--blackout {
+  background: #1C1714;
+  color: #F4E7D4;
+  border-color: rgba(244, 231, 212, 0.22);
+}
+
+/* Pure-Black OLED Audio-Only Blackout Curtain */
+.ft-blackout-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: #000000;
+  color: rgba(244, 231, 212, 0.42);
+  display: grid;
+  place-items: center;
+  padding: var(--space-6);
+  touch-action: none;
+  user-select: none;
+  animation: fadeSlideIn 0.3s var(--ease-calm);
+}
+
+.ft-blackout-inner {
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-4);
+}
+
+.ft-blackout-moon {
+  font-size: 2.2rem;
+  opacity: 0.35;
+}
+
+.ft-blackout-title {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: rgba(244, 231, 212, 0.48);
+}
+
+.ft-blackout-sub {
+  font-size: 0.92rem;
+  color: rgba(244, 231, 212, 0.34);
+}
+
+.ft-blackout-controls {
+  margin: var(--space-2) 0;
+}
+
+.ft-blackout-pill {
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(244, 231, 212, 0.16);
+  color: rgba(244, 231, 212, 0.56);
+  font-weight: 700;
+  font-size: 0.94rem;
+}
+
+.ft-blackout-unlock-wrap {
+  width: 100%;
+  margin-top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.ft-blackout-unlock-btn {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-height: 52px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(244, 231, 212, 0.14);
+  color: rgba(244, 231, 212, 0.42);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.ft-blackout-unlock-fill {
+  position: absolute;
+  inset: 0;
+  width: 0%;
+  background: rgba(229, 170, 62, 0.25);
+  transition: width 0.05s linear;
+}
+
+.ft-blackout-unlock-text {
+  position: relative;
+  z-index: 2;
+}
+
+.ft-blackout-hint {
+  font-size: 0.78rem;
+  color: rgba(244, 231, 212, 0.24);
+}
+
 /* ---------- PARENT CORNER ---------- */
 .parent-view {
   display: flex;
