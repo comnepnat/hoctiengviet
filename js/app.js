@@ -13,6 +13,7 @@ import { renderCardsView } from './views/cards.js';
 import { renderListenGameView } from './views/listenGame.js';
 import { renderStoriesView } from './views/stories.js';
 import { renderFairyTalesView } from './views/fairytales.js';
+import { renderSongsView } from './views/songs.js';
 import { renderParentView } from './views/parents.js';
 
 const mainEl = document.getElementById('main-content');
@@ -29,7 +30,8 @@ const gateCloseBtn = document.getElementById('parent-gate-close');
 const holdBtn = document.getElementById('parent-hold-btn');
 const holdFill = document.getElementById('parent-hold-fill');
 const holdText = document.getElementById('parent-hold-text');
-const mathFallbackBtn = document.getElementById('parent-math-fallback');
+const mathQuestionEl = document.getElementById('parent-math-question');
+const mathChoicesEl = document.getElementById('parent-math-choices');
 
 // Bedtime Wind-Down Elements
 const bedtimeOverlay = document.getElementById('bedtime-overlay');
@@ -113,6 +115,8 @@ async function navigate(viewName, params = {}) {
     currentCleanup = renderStoriesView(mainEl, helpers) || null;
   } else if (viewName === 'fairytales') {
     currentCleanup = renderFairyTalesView(mainEl, helpers) || null;
+  } else if (viewName === 'songs') {
+    currentCleanup = renderSongsView(mainEl, helpers) || null;
   } else if (viewName === 'parents') {
     currentCleanup = (await renderParentView(mainEl, helpers)) || null;
   }
@@ -131,12 +135,58 @@ function resetHoldGate() {
   holdText.textContent = 'Nhấn giữ 1,5 giây';
 }
 
+/* Câu hỏi cộng ngẫu nhiên (kết quả 11–18) — bé 18–36 tháng chưa tự làm được, đáp án không hiện sẵn */
+let mathAnswer = 0;
+let mathLockUntil = 0;
+
+function shuffle(list) {
+  const arr = [...list];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function newMathQuestion() {
+  const a = 5 + Math.floor(Math.random() * 5); // 5–9
+  const b = 6 + Math.floor(Math.random() * 4); // 6–9
+  mathAnswer = a + b;
+  const wrong = new Set();
+  while (wrong.size < 3) {
+    const delta = (Math.floor(Math.random() * 4) + 1) * (Math.random() < 0.5 ? -1 : 1);
+    if (delta !== 0) wrong.add(mathAnswer + delta);
+  }
+  mathQuestionEl.textContent = `Hoặc trả lời: ${a} + ${b} = ?`;
+  mathChoicesEl.innerHTML = shuffle([mathAnswer, ...wrong])
+    .map((n) => `<button type="button" class="gate-math__choice" data-value="${n}">${n}</button>`)
+    .join('');
+}
+
+mathChoicesEl.addEventListener('click', (e) => {
+  const btn = e.target.closest('.gate-math__choice');
+  if (!btn || Date.now() < mathLockUntil) return;
+  if (Number(btn.dataset.value) === mathAnswer) {
+    unlockParents();
+    return;
+  }
+  // Chạm sai: khóa 2 giây rồi đổi câu khác để bé không thể bấm thử lần lượt
+  mathLockUntil = Date.now() + 2000;
+  btn.classList.add('is-wrong');
+  mathChoicesEl.classList.add('is-locked');
+  setTimeout(() => {
+    mathChoicesEl.classList.remove('is-locked');
+    newMathQuestion();
+  }, 2000);
+});
+
 function openParentGate() {
   if (currentView === 'parents') {
     navigate('home');
     return;
   }
   resetHoldGate();
+  newMathQuestion();
   gateModal.classList.remove('hidden');
 }
 
@@ -170,7 +220,6 @@ holdBtn.addEventListener('pointerdown', beginHold);
 holdBtn.addEventListener('pointerup', resetHoldGate);
 holdBtn.addEventListener('pointerleave', resetHoldGate);
 holdBtn.addEventListener('pointercancel', resetHoldGate);
-mathFallbackBtn.addEventListener('click', unlockParents);
 gateCloseBtn.addEventListener('click', closeParentGate);
 gateModal.addEventListener('click', (e) => {
   if (e.target === gateModal) closeParentGate();

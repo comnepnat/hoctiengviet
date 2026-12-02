@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <clipPath id="paperClip"><rect x="18" y="18" width="764" height="414" rx="22"/></clipPath>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FCE4B0"/>
+      <stop offset="55%" stop-color="#FFF6E2"/>
+      <stop offset="100%" stop-color="#E6DDA6"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="#FDF8EE"/>
+  <g clip-path="url(#paperClip)">
+    <rect x="18" y="18" width="764" height="414" fill="url(#sky)"/>
+
+    <circle cx="140" cy="92" r="40" fill="#FBE082" stroke="#D9A84E" stroke-width="2.4"/>
+    <path d="M18 300 Q240 270 470 296 T782 282 L782 432 L18 432 Z" fill="#B4CE94"/>
+    <!-- cối xay gió -->
+    <g transform="translate(600,110)">
+      <path d="M30 210 L50 60 H90 L110 210 Z" fill="#F2E4C8" stroke="#6E4F33" stroke-width="3"/>
+      <path d="M44 60 L70 30 L96 60 Z" fill="#C8553D" stroke="#6E4F33" stroke-width="2.5"/>
+      <g stroke="#6E4F33" stroke-width="2.5" fill="#FFFDF8">
+        <path d="M70 70 L10 20 L22 8 Z"/><path d="M70 70 L130 20 L118 8 Z"/><path d="M70 70 L20 130 L8 118 Z"/><path d="M70 70 L120 130 L132 118 Z"/>
+      </g>
+      <circle cx="70" cy="70" r="8" fill="#9C6B49" stroke="#6E4F33" stroke-width="2"/>
+      <rect x="58" y="160" width="24" height="50" rx="10" fill="#9C6B49"/>
+    </g>
+    <!-- lúa mì -->
+    <g stroke="#C58A21" stroke-width="4" stroke-linecap="round">
+      <path d="M40 432 Q46 360 36 300"/><path d="M66 432 Q72 360 62 300"/><path d="M92 432 Q98 360 88 300"/><path d="M118 432 Q124 360 114 300"/><path d="M144 432 Q150 360 140 300"/><path d="M170 432 Q176 360 166 300"/><path d="M196 432 Q202 360 192 300"/><path d="M222 432 Q228 360 218 300"/><path d="M248 432 Q254 360 244 300"/>
+    </g>
+    <g fill="#E5AA3E">
+      <ellipse cx="36" cy="292" rx="7" ry="18"/><ellipse cx="62" cy="292" rx="7" ry="18"/><ellipse cx="88" cy="292" rx="7" ry="18"/><ellipse cx="114" cy="292" rx="7" ry="18"/><ellipse cx="140" cy="292" rx="7" ry="18"/><ellipse cx="166" cy="292" rx="7" ry="18"/><ellipse cx="192" cy="292" rx="7" ry="18"/><ellipse cx="218" cy="292" rx="7" ry="18"/><ellipse cx="244" cy="292" rx="7" ry="18"/>
+    </g>
+    <!-- gà mái đỏ -->
+    <g transform="translate(300,170)">
+      <path d="M30 120 C20 60 70 30 120 40 C180 50 210 100 196 150 C180 196 80 200 46 170 C34 160 32 140 30 120 Z" fill="#D9553B" stroke="#6E4F33" stroke-width="3"/>
+      <path d="M70 110 C100 90 150 96 170 126 C140 150 100 150 74 136 Z" fill="#B8432D" stroke="#6E4F33" stroke-width="2.4"/>
+      <circle cx="74" cy="56" r="34" fill="#D9553B" stroke="#6E4F33" stroke-width="3"/>
+      <path d="M56 26 q6 -18 16 -4 q8 -18 18 0 q10 -10 10 8" fill="#E9493A" stroke="#6E4F33" stroke-width="2.4"/>
+      <path d="M40 58 L22 64 L40 70 Z" fill="#F2B544" stroke="#6E4F33" stroke-width="2.2"/>
+      <path d="M46 74 q-6 16 6 18" fill="#E9493A" stroke="#6E4F33" stroke-width="2"/>
+      <circle cx="62" cy="50" r="4.4" fill="#3E2F26"/><circle cx="61" cy="48.7" r="1.5" fill="#FFF"/><circle cx="72" cy="66" r="6" fill="#F09E97" opacity="0.5"/>
+      <path d="M90 196 V222 M130 196 V222 M84 222 H98 M124 222 H138" stroke="#E89A54" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <!-- ổ bánh mì -->
+    <g transform="translate(470,330)">
+      <ellipse cx="60" cy="40" rx="64" ry="32" fill="#D9A35E" stroke="#6E4F33" stroke-width="3"/>
+      <g stroke="#F3D9A4" stroke-width="4" stroke-linecap="round"><path d="M28 32 l14 -14"/><path d="M54 36 l14 -14"/><path d="M80 38 l14 -14"/></g>
+      <g stroke="#C9B9A6" stroke-width="3" stroke-linecap="round" fill="none"><path d="M40 0 q-8 -14 0 -26"/><path d="M64 -4 q-8 -14 0 -26"/><path d="M88 0 q-8 -14 0 -26"/></g>
+    </g>
+  </g>
+  <rect x="18" y="18" width="764" height="414" rx="22" stroke="#E4D6C2" stroke-width="3"/>
+</svg>

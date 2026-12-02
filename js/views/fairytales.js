@@ -1,6 +1,6 @@
 /**
  * Truyện Cổ Tích Đặc Sắc (< 10 phút) View
- * - Thư viện 16 truyện cổ tích Việt Nam & thế giới đọc dưới 10 phút
+ * - Thư viện 22 truyện cổ tích Việt Nam & thế giới đọc dưới 10 phút
  * - Giọng kể tự nhiên theo câu & thoại, hỗ trợ chọn giọng Neural/AI (OpenAI, Google Neural2, ElevenLabs)
  * - Thu âm giọng Ba Mẹ trực tiếp từng trang (lưu offline trong IndexedDB)
  * - Nhạc nền hộp nhạc ru ngủ thì thầm + Chế độ Đêm Êm Dịu cho giờ đi ngủ.

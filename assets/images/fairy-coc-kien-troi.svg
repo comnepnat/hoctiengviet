@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <clipPath id="paperClip"><rect x="18" y="18" width="764" height="414" rx="22"/></clipPath>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C9DCEB"/>
+      <stop offset="55%" stop-color="#E9F1F2"/>
+      <stop offset="100%" stop-color="#DDEBCB"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="#FDF8EE"/>
+  <g clip-path="url(#paperClip)">
+    <rect x="18" y="18" width="764" height="414" fill="url(#sky)"/>
+
+    <path d="M18 300 Q240 262 470 296 T782 282 L782 432 L18 432 Z" fill="#A9C895"/>
+    <path d="M18 350 Q300 320 540 352 T782 340 L782 432 L18 432 Z" fill="#8FB477"/>
+    <g fill="#FFFFFF" stroke="#9FB3C4" stroke-width="2.5">
+      <path d="M90 120 a40 40 0 0 1 70 -22 a48 48 0 0 1 88 18 a34 34 0 0 1 4 66 H100 a32 32 0 0 1 -10 -62 Z"/>
+      <path d="M520 95 a40 40 0 0 1 70 -22 a48 48 0 0 1 88 18 a34 34 0 0 1 4 66 H530 a32 32 0 0 1 -10 -62 Z"/>
+    </g>
+    <g stroke="#6FA3CC" stroke-width="4" stroke-linecap="round">
+      <path d="M120 200 l-6 18"/><path d="M160 210 l-6 18"/><path d="M200 198 l-6 18"/><path d="M240 212 l-6 18"/>
+      <path d="M560 175 l-6 18"/><path d="M600 188 l-6 18"/><path d="M640 172 l-6 18"/><path d="M680 186 l-6 18"/>
+    </g>
+    <!-- Trống -->
+    <g transform="translate(470,250)">
+      <ellipse cx="80" cy="18" rx="80" ry="22" fill="#F3D9A4" stroke="#6E4F33" stroke-width="3"/>
+      <path d="M0 18 V110 Q80 140 160 110 V18 Q80 44 0 18 Z" fill="#C8553D" stroke="#6E4F33" stroke-width="3"/>
+      <circle cx="80" cy="18" r="14" fill="#E9B44C" stroke="#6E4F33" stroke-width="2"/>
+      <g stroke="#F3D9A4" stroke-width="3"><path d="M20 60 L50 100"/><path d="M80 66 V112"/><path d="M140 60 L110 100"/></g>
+    </g>
+    <!-- Chú Cóc -->
+    <g transform="translate(250,250)">
+      <ellipse cx="90" cy="110" rx="92" ry="62" fill="#9AAE4E" stroke="#6E4F33" stroke-width="3"/>
+      <ellipse cx="90" cy="126" rx="58" ry="38" fill="#E6E2A8"/>
+      <circle cx="50" cy="52" r="28" fill="#9AAE4E" stroke="#6E4F33" stroke-width="3"/>
+      <circle cx="130" cy="52" r="28" fill="#9AAE4E" stroke="#6E4F33" stroke-width="3"/>
+      <circle cx="50" cy="52" r="15" fill="#FFF"/><circle cx="52" cy="54" r="7" fill="#3E2F26"/><circle cx="51" cy="52.7" r="2.4" fill="#FFF"/>
+      <circle cx="130" cy="52" r="15" fill="#FFF"/><circle cx="132" cy="54" r="7" fill="#3E2F26"/><circle cx="131" cy="52.7" r="2.4" fill="#FFF"/>
+      <path d="M58 104 Q90 128 122 104" stroke="#6E4F33" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="40" cy="98" r="6" fill="#F09E97" opacity="0.5"/><circle cx="140" cy="98" r="6" fill="#F09E97" opacity="0.5"/>
+      <g fill="#7E9140"><circle cx="30" cy="120" r="5"/><circle cx="150" cy="118" r="5"/><circle cx="60" cy="150" r="4"/><circle cx="125" cy="152" r="4"/></g>
+      <!-- dùi trống -->
+      <path d="M170 92 L232 30" stroke="#6E4F33" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="234" cy="28" r="9" fill="#F3D9A4" stroke="#6E4F33" stroke-width="2.5"/>
+    </g>
+    <!-- Ong vàng -->
+    <g transform="translate(150,250)">
+      <ellipse cx="0" cy="0" rx="22" ry="15" fill="#F6CF57" stroke="#6E4F33" stroke-width="2.5"/>
+      <path d="M-6 -14 V14 M6 -14 V14" stroke="#6E4F33" stroke-width="4"/>
+      <ellipse cx="-4" cy="-20" rx="10" ry="7" fill="#FFF" opacity="0.85" stroke="#6E4F33" stroke-width="1.6"/>
+      <circle cx="14" cy="-3" r="2.6" fill="#3E2F26"/><circle cx="13" cy="-4.3" r="0.9" fill="#FFF"/>
+    </g>
+    <!-- Cua -->
+    <g transform="translate(90,360)">
+      <ellipse cx="40" cy="20" rx="38" ry="22" fill="#E07A5F" stroke="#6E4F33" stroke-width="2.5"/>
+      <path d="M6 10 Q-14 -6 -4 -18 M74 10 Q94 -6 84 -18" stroke="#6E4F33" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="-6" cy="-20" r="9" fill="#E07A5F" stroke="#6E4F33" stroke-width="2.5"/>
+      <circle cx="86" cy="-20" r="9" fill="#E07A5F" stroke="#6E4F33" stroke-width="2.5"/>
+      <circle cx="30" cy="12" r="3" fill="#3E2F26"/><circle cx="29" cy="10.7" r="1.0" fill="#FFF"/><circle cx="50" cy="12" r="3" fill="#3E2F26"/><circle cx="49" cy="10.7" r="1.0" fill="#FFF"/>
+    </g>
+  </g>
+  <rect x="18" y="18" width="764" height="414" rx="22" stroke="#E4D6C2" stroke-width="3"/>
+</svg>

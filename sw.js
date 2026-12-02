@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bi-bo-v7';
+const CACHE_NAME = 'bi-bo-v9';
 const ASSETS = [
   './',
   './index.html',
@@ -12,6 +12,8 @@ const ASSETS = [
   './js/data/fairytales.js',
   './js/data/fairytalesExtra.js',
   './js/data/fairytalesShort.js',
+  './js/data/fairytalesMore.js',
+  './js/data/songs.js',
   './js/data/vocabExtra.js',
   './js/data/parentTips.js',
   './js/illustrations/art.js',
@@ -26,6 +28,7 @@ const ASSETS = [
   './js/views/stories.js',
   './js/views/fairytales.js',
   './js/views/parents.js',
+  './js/views/songs.js',
   './assets/icon.svg',
   './assets/images/mascot-bear.jpg',
   './assets/images/mascot-sleepy.jpg',
@@ -48,7 +51,13 @@ const ASSETS = [
   './assets/images/fairy-vit-con.svg',
   './assets/images/fairy-meo-di-hia.svg',
   './assets/images/fairy-bach-tuyet.svg',
-  './assets/images/fairy-kien-ve-sau.svg'
+  './assets/images/fairy-kien-ve-sau.svg',
+  './assets/images/fairy-coc-kien-troi.svg',
+  './assets/images/fairy-tich-chu.svg',
+  './assets/images/fairy-ho-guom.svg',
+  './assets/images/fairy-su-tu-chuot.svg',
+  './assets/images/fairy-toc-vang.svg',
+  './assets/images/fairy-ga-mai-do.svg'
 ];
 
 self.addEventListener('install', (event) => {

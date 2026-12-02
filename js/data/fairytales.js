@@ -1,10 +1,11 @@
 /**
  * Kho Truyện Cổ Tích Đặc Sắc (< 10 phút đọc) cho bé 18 tháng – 3 tuổi
- * 16 câu chuyện cổ tích kinh điển Việt Nam & thế giới (8 Việt Nam + 8 Thế giới), kể lại bằng ngôn ngữ
+ * 22 câu chuyện cổ tích kinh điển Việt Nam & thế giới (11 Việt Nam + 11 Thế giới), kể lại bằng ngôn ngữ
  * giàu nhịp điệu, nhiều từ tượng thanh, dịu dàng ấm áp và tích hợp tương tác tập nói cùng Ba Mẹ.
  */
 
 import { EXTRA_FAIRY_TALES } from './fairytalesExtra.js';
+import { MORE_FAIRY_TALES } from './fairytalesMore.js';
 
 export const FAIRYTALE_FILTERS = [
   { id: 'all', label: 'Tất cả truyện', icon: '✨' },
@@ -806,4 +807,4 @@ const CORE_FAIRY_TALES = [
   }
 ];
 
-export const FAIRY_TALES = [...CORE_FAIRY_TALES, ...EXTRA_FAIRY_TALES];
+export const FAIRY_TALES = [...CORE_FAIRY_TALES, ...EXTRA_FAIRY_TALES, ...MORE_FAIRY_TALES];

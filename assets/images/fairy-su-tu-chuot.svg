@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <clipPath id="paperClip"><rect x="18" y="18" width="764" height="414" rx="22"/></clipPath>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FCE0A8"/>
+      <stop offset="55%" stop-color="#FFF3D6"/>
+      <stop offset="100%" stop-color="#EBD9A4"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="#FDF8EE"/>
+  <g clip-path="url(#paperClip)">
+    <rect x="18" y="18" width="764" height="414" fill="url(#sky)"/>
+
+    <circle cx="660" cy="100" r="46" fill="#FBD36B" stroke="#D9A84E" stroke-width="2.4"/>
+    <path d="M18 300 Q240 270 470 296 T782 282 L782 432 L18 432 Z" fill="#D8BF7A"/>
+    <path d="M18 350 Q300 325 540 352 T782 340 L782 432 L18 432 Z" fill="#C6AA62"/>
+    <!-- cây -->
+    <path d="M110 330 V200" stroke="#8A6542" stroke-width="16" stroke-linecap="round"/>
+    <ellipse cx="110" cy="180" rx="90" ry="40" fill="#8FB477" stroke="#6E8F58" stroke-width="2.5"/>
+    <!-- Sư tử -->
+    <g transform="translate(270,140)">
+      <circle cx="130" cy="110" r="100" fill="#D98E3A" stroke="#6E4F33" stroke-width="3"/>
+      <g fill="#C97B2B">
+        <circle cx="50" cy="70" r="26"/><circle cx="210" cy="70" r="26"/><circle cx="40" cy="140" r="26"/><circle cx="220" cy="140" r="26"/><circle cx="130" cy="20" r="26"/>
+      </g>
+      <circle cx="130" cy="120" r="70" fill="#F2C778" stroke="#6E4F33" stroke-width="3"/>
+      <circle cx="80" cy="64" r="16" fill="#F2C778" stroke="#6E4F33" stroke-width="3"/>
+      <circle cx="180" cy="64" r="16" fill="#F2C778" stroke="#6E4F33" stroke-width="3"/>
+      <circle cx="106" cy="112" r="6" fill="#3E2F26"/><circle cx="105" cy="110.7" r="2.1" fill="#FFF"/><circle cx="154" cy="112" r="6" fill="#3E2F26"/><circle cx="153" cy="110.7" r="2.1" fill="#FFF"/><circle cx="92" cy="140" r="6" fill="#F09E97" opacity="0.5"/><circle cx="168" cy="140" r="6" fill="#F09E97" opacity="0.5"/>
+      <path d="M118 136 L142 136 L130 150 Z" fill="#8A5A3B"/>
+      <path d="M130 150 V160 M112 162 Q130 174 148 162" stroke="#6E4F33" stroke-width="3.2" stroke-linecap="round"/>
+    </g>
+    <!-- Chuột trên đầu sư tử? Chuột bên cạnh -->
+    <g transform="translate(560,300)">
+      <ellipse cx="50" cy="50" rx="44" ry="30" fill="#B8B2AA" stroke="#6E4F33" stroke-width="2.8"/>
+      <circle cx="92" cy="34" r="24" fill="#B8B2AA" stroke="#6E4F33" stroke-width="2.8"/>
+      <circle cx="82" cy="10" r="14" fill="#E8C8C4" stroke="#6E4F33" stroke-width="2.5"/>
+      <circle cx="104" cy="12" r="14" fill="#E8C8C4" stroke="#6E4F33" stroke-width="2.5"/>
+      <circle cx="98" cy="34" r="3.5" fill="#3E2F26"/><circle cx="97" cy="32.7" r="1.2" fill="#FFF"/><circle cx="116" cy="40" r="4" fill="#E07A5F"/><circle cx="100" cy="46" r="6" fill="#F09E97" opacity="0.5"/>
+      <path d="M8 56 Q-30 70 -20 30" stroke="#6E4F33" stroke-width="3" stroke-linecap="round" fill="none"/>
+    </g>
+    <!-- mảnh lưới đã gặm đứt -->
+    <g stroke="#9C7B55" stroke-width="3" stroke-linecap="round">
+      <path d="M470 400 l30 -20 l30 20 l30 -20"/><path d="M485 390 v22 M515 390 v22 M545 390 v22"/>
+    </g>
+  </g>
+  <rect x="18" y="18" width="764" height="414" rx="22" stroke="#E4D6C2" stroke-width="3"/>
+</svg>

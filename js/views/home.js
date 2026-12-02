@@ -4,6 +4,7 @@
 
 import { AGE_STAGES, getStageMeta } from '../data/curriculum.js';
 import { DAILY_PARENT_TIPS } from '../data/parentTips.js';
+import { FAIRY_TALES } from '../data/fairytales.js';
 import { loadState, saveState } from '../services/storage.js';
 import { playSfx, speakText, stopSpeaking } from '../services/audio.js';
 import { parseIntent, NL_SUGGESTIONS } from '../services/intent.js';
@@ -137,8 +138,20 @@ export function renderHomeView(container, helpers) {
             </svg>
           </div>
           <h2 class="activity-door__title">Truyện cổ tích đặc sắc</h2>
-          <p class="activity-door__desc">16 truyện cổ tích Việt Nam & thế giới đọc dưới 10 phút, giọng kể tự nhiên, nhạc ru êm dịu & thu giọng Ba Mẹ.</p>
+          <p class="activity-door__desc">${FAIRY_TALES.length} truyện cổ tích Việt Nam & thế giới đọc dưới 10 phút, giọng kể tự nhiên, nhạc ru êm dịu & thu giọng Ba Mẹ.</p>
           <span class="activity-door__cta">Nghe cổ tích hay →</span>
+        </button>
+        <button id="door-songs" class="activity-door activity-door--songs" type="button">
+          <div class="activity-door__icon" aria-hidden="true">
+            <svg viewBox="0 0 40 40" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 29V9l17-4v20"/>
+              <circle cx="11" cy="29" r="4"/>
+              <circle cx="28" cy="25" r="4"/>
+            </svg>
+          </div>
+          <h2 class="activity-door__title">Bài hát thiếu nhi</h2>
+          <p class="activity-door__desc">Đồng dao, hát ru và bài hát Gấu Mây: chữ sáng theo nhạc để bé hát theo, Ba Mẹ thu giọng hát thật.</p>
+          <span class="activity-door__cta">Cùng hát nào →</span>
         </button>
       </div>
 
@@ -196,6 +209,11 @@ export function renderHomeView(container, helpers) {
     navigate('fairytales');
   });
 
+  container.querySelector('#door-songs').addEventListener('click', () => {
+    playSfx('tap');
+    navigate('songs');
+  });
+
   // Xem mẹo tiếp theo
   container.querySelector('#btn-next-tip').addEventListener('click', () => {
     playSfx('tap');
@@ -224,6 +242,8 @@ export function renderHomeView(container, helpers) {
     vocab: 'cards',
     scene: 'stories',
     'scene-list': 'stories',
+    song: 'songs',
+    'song-list': 'songs',
     listen: 'listen'
   };
 

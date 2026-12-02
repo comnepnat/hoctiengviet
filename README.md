@@ -21,17 +21,22 @@
    - *Buổi sáng của bé*, *Đi công viên chơi*, *Giờ ăn ngon miệng*, *Giờ đi ngủ êm dịu*.
    - Bé chạm vào từng đồ vật trong tranh để nghe câu chuyện gắn với sinh hoạt hằng ngày.
 
-5. **Truyện cổ tích đặc sắc (16 truyện đọc trọn vẹn dưới 10 phút)**
-   - Tuyển chọn **8 truyện cổ tích Việt Nam** (*Cây Khế, Chú Cuội Cung Trăng, Cô Tấm & Cá Bống, Thánh Gióng, Bánh Chưng Bánh Giầy, Mai An Tiêm & Dưa Hấu, Cây Tre Trăm Đốt, Hoa Cúc Trắng*) và **8 truyện cổ tích Thế giới** (*Thỏ & Rùa, Củ Cải Khổng Lồ, Ba Chú Heo Con, Cô Bé Quàng Khăn Đỏ, Vịt Con Hóa Thiên Nga, Mèo Đi Hia, Bạch Tuyết & 7 Chú Lùn, Kiến & Ve Sầu*).
+5. **Truyện cổ tích đặc sắc (22 truyện đọc trọn vẹn dưới 10 phút)**
+   - Tuyển chọn **11 truyện cổ tích Việt Nam** (*Cây Khế, Chú Cuội Cung Trăng, Cô Tấm & Cá Bống, Thánh Gióng, Bánh Chưng Bánh Giầy, Mai An Tiêm & Dưa Hấu, Cây Tre Trăm Đốt, Hoa Cúc Trắng, Cóc Kiện Trời, Tích Chu, Sự Tích Hồ Gươm*) và **11 truyện cổ tích Thế giới** (*Thỏ & Rùa, Củ Cải Khổng Lồ, Ba Chú Heo Con, Cô Bé Quàng Khăn Đỏ, Vịt Con Hóa Thiên Nga, Mèo Đi Hia, Bạch Tuyết & 7 Chú Lùn, Kiến & Ve Sầu, Sư Tử & Chuột Nhắt, Cô Bé Tóc Vàng & Ba Chú Gấu, Cô Gà Mái Đỏ*).
    - **Kể ngắn / Kể đầy đủ**: bản kể ngắn (2–3 câu, mỗi câu 3–7 từ mỗi trang) tự bật cho bé dưới 30 tháng; Ba Mẹ đổi được bằng một nút.
    - **Giọng đọc tiếng Việt tự nhiên**: tự xếp hạng & chọn giọng Neural/Natural tốt nhất của trình duyệt (ngắt nghỉ theo từng câu thoại, giữ cao độ tự nhiên), hỗ trợ **Giọng AI cao cấp** (OpenAI / Google Neural2 / ElevenLabs, lưu cache offline), **Ba Mẹ tự thu âm từng trang**, nhạc hộp ru ngủ êm dịu và **Chế độ Đêm Êm Dịu**.
 
-6. **Hỏi Gấu Mây — nhập ngôn ngữ tự nhiên (gõ hoặc nói)**
-   - Ô nhập trên trang chủ hiểu câu tiếng Việt tự nhiên, có dấu hoặc không dấu: *"kể chuyện Cây Khế"*, *"con gì kêu gâu gâu?"*, *"kể một truyện trước khi ngủ"*, *"cho bé xem các con vật"*, *"xem tranh đi công viên"*, *"chơi trò chơi"*, *"nói: con yêu mẹ"*.
+6. **Bài hát thiếu nhi (28 bài)**
+   - **9 bài đồng dao** (*Kéo cưa lừa xẻ, Dung dăng dung dẻ, Nu na nu nống, Tập tầm vông, Con vỏi con voi, Con gà cục tác lá chanh, Cái bống là cái bống bang, Con mèo mà trèo cây cau, Bà còng đi chợ*), **5 bài hát Gấu Mây** lời mới về sinh hoạt hằng ngày (chào buổi sáng, rửa tay, đánh răng, đếm ngón tay, tiếng kêu con vật) và **14 bài hát ru**: ca dao ru ba miền (*Ru con con ngủ cho lành, Ru em em ngủ cho muồi, Bồng bồng mẹ bế con sang, Công cha như núi Thái Sơn, Cái ngủ mày ngủ cho lâu, Con mèo con chó có lông, Gió đưa gió đẩy, Ầu ơ ví dầu, Gió mùa thu, Ông giẳng ông giăng*) và 4 bài ru lời mới của Gấu Mây (*Gấu Mây đi ngủ, Bé đếm sao, Chúc ngủ ngon, Mưa ru*).
+   - **Hát theo nhạc**: hộp nhạc chơi giai điệu tạo theo dấu thanh của từng tiếng (sắc/ngã lên cao, huyền/nặng xuống thấp, âm giai ngũ cung), chữ sáng lên từng tiếng để bé và Ba Mẹ hát theo.
+   - **Gấu đọc lời** từng câu chậm rãi, **Lặp lại**, gợi ý cách chơi cùng bé cho mỗi bài và **Ba Mẹ thu giọng hát thật** (lưu offline).
+
+7. **Hỏi Gấu Mây — nhập ngôn ngữ tự nhiên (gõ hoặc nói)**
+   - Ô nhập trên trang chủ hiểu câu tiếng Việt tự nhiên, có dấu hoặc không dấu: *"kể chuyện Cây Khế"*, *"con gì kêu gâu gâu?"*, *"kể một truyện trước khi ngủ"*, *"cho bé xem các con vật"*, *"xem tranh đi công viên"*, *"chơi trò chơi"*, *"hát bài kéo cưa lừa xẻ"*, *"hát ru bé ngủ"*, *"nói: con yêu mẹ"*.
    - Nút micro dùng nhận dạng giọng nói tiếng Việt của trình duyệt (vi-VN) khi được hỗ trợ.
    - Chạy hoàn toàn offline, không cần API Key. Các yêu cầu đổi cài đặt (hẹn giờ, độ tuổi, thu âm, giọng đọc) luôn phải qua cổng Ba Mẹ.
 
-7. **Góc Ba Mẹ (có cổng khóa giữ 1,5 giây)**
+8. **Góc Ba Mẹ (cổng khóa: giữ 1,5 giây hoặc trả lời phép cộng ngẫu nhiên)**
    - **Từ ngữ theo vùng miền**: Giữ nguyên / Miền Bắc (bố, lợn, bát, cốc, quả) / Miền Nam (ba, heo, chén, ly, trái, trái banh).
    - **Khi nào nên đưa bé đi khám?**: các dấu hiệu nên hỏi bác sĩ hoặc chuyên viên âm ngữ trị liệu theo từng mốc tuổi.
    - **Phòng thu giọng Ba Mẹ**: Ba mẹ tự thu âm giọng thật cho từng thẻ hình (lưu cục bộ bằng IndexedDB, hoạt động offline, không tải dữ liệu lên máy chủ).

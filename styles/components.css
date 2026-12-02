@@ -2748,3 +2748,270 @@
   border-radius: var(--radius-md);
   padding: var(--space-4) var(--space-5);
 }
+
+/* Parent gate — câu hỏi cộng có chọn đáp án */
+.gate-math {
+  margin-top: 14px;
+  text-align: center;
+}
+
+.gate-math__q {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  margin-bottom: 10px;
+}
+
+.gate-math__choices {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  transition: opacity 0.2s ease;
+}
+
+.gate-math__choices.is-locked {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.gate-math__choice {
+  min-height: 46px;
+  border-radius: 14px;
+  background: var(--bg-sand);
+  border: 2px solid var(--border-medium);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.gate-math__choice.is-wrong {
+  border-color: var(--accent-coral);
+  background: var(--accent-coral-soft);
+}
+
+/* ==========================================================================
+   Bài hát thiếu nhi
+   ========================================================================== */
+.activity-door--songs {
+  background: linear-gradient(160deg, #FFFFFF 45%, #FDF4DE 80%, #FBECE6 100%);
+}
+.activity-door--songs .activity-door__icon {
+  background: var(--accent-honey-soft);
+  color: var(--accent-honey-dark);
+}
+.activity-door--songs .activity-door__cta { color: var(--accent-honey-dark); }
+
+.songs-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.song-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.song-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-sm);
+  text-align: left;
+}
+.song-card:active { transform: translateY(2px); }
+
+.song-card__emoji {
+  flex: 0 0 auto;
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  font-size: 1.8rem;
+  background: var(--accent-honey-soft);
+}
+.song-card--dongdao .song-card__emoji { background: var(--accent-sage-soft); }
+.song-card--hatru .song-card__emoji { background: var(--accent-plum-soft); }
+
+.song-card__body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.song-card__title {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+  line-height: 1.25;
+}
+.song-card__meta {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+.song-card__play {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-coral-soft);
+  color: var(--accent-coral-dark);
+  font-size: 0.9rem;
+}
+
+.song-player__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.song-player__count {
+  font-weight: 800;
+  color: var(--ink-muted);
+  font-size: 0.88rem;
+}
+.song-player__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.song-player__emoji {
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  border-radius: 22px;
+  font-size: 2.4rem;
+  background: var(--accent-honey-soft);
+  flex: 0 0 auto;
+}
+.song-player--dongdao .song-player__emoji { background: var(--accent-sage-soft); }
+.song-player--hatru .song-player__emoji { background: var(--accent-plum-soft); }
+.song-player__kind {
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-coral);
+}
+.song-player__title {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--ink-primary);
+}
+
+.song-lyrics {
+  background: var(--surface-card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: var(--shadow-sm);
+}
+.song-line {
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--ink-muted);
+  padding: 2px 8px;
+  border-radius: 12px;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+.song-line.is-active {
+  color: var(--ink-primary);
+  background: var(--accent-honey-soft);
+}
+.song-syl {
+  display: inline-block;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+.song-syl.is-active {
+  color: var(--accent-coral-dark);
+  transform: translateY(-3px) scale(1.08);
+}
+
+.song-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+.song-btn {
+  min-height: 56px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  font-weight: 800;
+  font-size: 1rem;
+  border: 2px solid transparent;
+  box-shadow: var(--shadow-tactile);
+}
+.song-btn:active { transform: translateY(3px); box-shadow: none; }
+.song-btn--music { background: var(--accent-coral); color: #FFFFFF; }
+.song-btn--read { background: var(--accent-sage-soft); color: var(--accent-sage-dark); }
+.song-btn--parent { background: var(--accent-honey-soft); color: var(--accent-honey-dark); }
+.song-btn--stop { background: var(--ink-primary); color: var(--bg-paper); grid-column: 1 / -1; }
+.song-btn.is-playing { border-color: var(--ink-primary); }
+
+.song-subcontrols {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.song-subcontrols .small-action-btn:disabled { opacity: 0.4; }
+.small-action-btn.is-on {
+  background: var(--accent-sage-soft);
+  color: var(--accent-sage-dark);
+  border-color: var(--accent-sage);
+}
+
+.song-tip {
+  background: var(--bg-sand);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.song-tip__eyebrow {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.song-tip__text {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+.song-tip__rec {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.song-tip__note {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 640px) {
+  .song-grid { grid-template-columns: 1fr; }
+  .song-line { font-size: 1.18rem; }
+}

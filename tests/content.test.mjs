@@ -6,6 +6,7 @@ import { FAIRY_TALES_SHORT } from '../js/data/fairytalesShort.js';
 import { DAILY_STORIES } from '../js/data/stories.js';
 import { ART_MAP } from '../js/illustrations/art.js';
 import { applyDialect, localizeText } from '../js/services/dialect.js';
+import { SONGS, SONG_FILTERS, melodyForLine, detectTone } from '../js/data/songs.js';
 
 const words = (s) => s.trim().split(/\s+/).length;
 const VALID_SFX = ['bell', 'bird', 'bounce', 'car', 'cat', 'celebrate', 'chime', 'clap', 'cow', 'crunch', 'dog', 'drum', 'duck', 'guitar', 'gulp', 'horse', 'hug', 'knock', 'lullaby', 'magic', 'page', 'pig', 'plane', 'rain', 'rooster', 'sparkle', 'splash', 'tap', 'train', 'warm', 'water', 'wind'];
@@ -72,4 +73,40 @@ test('đổi vùng miền rồi chọn lại "Giữ nguyên" thì dữ liệu v�
   assert.notEqual(snap(), before);
   applyDialect('goc');
   assert.equal(snap(), before);
+});
+
+test('truyện cổ tích: id không trùng, đủ trang, đủ gợi ý 3 giai đoạn, âm thanh hợp lệ', () => {
+  assert.equal(new Set(FAIRY_TALES.map((f) => f.id)).size, FAIRY_TALES.length);
+  assert.ok(FAIRY_TALES.length >= 22);
+  for (const f of FAIRY_TALES) {
+    assert.ok(f.image && f.title && f.ending && f.ending.questions.length, f.id);
+    for (const pg of f.pages) {
+      assert.ok(pg.paragraphs.length >= 2, f.id);
+      assert.ok(VALID_SFX.includes(pg.sfx), `${f.id} sfx ${pg.sfx}`);
+      for (const st of ['18-24', '24-30', '30-36']) assert.ok(pg.parentPrompt[st], `${f.id} ${st}`);
+    }
+  }
+});
+
+test('bài hát: id không trùng, đúng loại, có lời và gợi ý chơi cùng bé', () => {
+  assert.equal(new Set(SONGS.map((s) => s.id)).size, SONGS.length);
+  const kinds = new Set(SONG_FILTERS.map((f) => f.id));
+  for (const s of SONGS) {
+    assert.ok(kinds.has(s.kind) && s.kind !== 'all', s.id);
+    assert.ok(s.lyrics.length >= 2 && s.tip && s.tempo > 40, s.id);
+  }
+});
+
+test('giai điệu đi theo dấu thanh, mỗi tiếng một nốt, tiếng cuối ngân dài', () => {
+  assert.equal(detectTone('mèo'), 'huyen');
+  assert.equal(detectTone('khỏe'), 'hoi');
+  assert.equal(detectTone('xẻ'), 'hoi');
+  assert.equal(detectTone('mẹ'), 'nang');
+  assert.equal(detectTone('tí'), 'sac');
+  assert.equal(detectTone('ngã'), 'nga');
+  assert.equal(detectTone('cưa'), 'ngang');
+  const m = melodyForLine('Kéo cưa lừa xẻ');
+  assert.deepEqual(m.map((n) => n.text), ['Kéo', 'cưa', 'lừa', 'xẻ']);
+  assert.deepEqual(m.map((n) => n.beats), [1, 1, 1, 2]);
+  assert.ok(m.every((n) => n.freq > 200 && n.freq < 600));
 });

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <clipPath id="paperClip"><rect x="18" y="18" width="764" height="414" rx="22"/></clipPath>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D9EAF3"/>
+      <stop offset="55%" stop-color="#F4F7EE"/>
+      <stop offset="100%" stop-color="#DDEBCB"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="#FDF8EE"/>
+  <g clip-path="url(#paperClip)">
+    <rect x="18" y="18" width="764" height="414" fill="url(#sky)"/>
+
+    <path d="M18 318 Q240 292 470 314 T782 302 L782 432 L18 432 Z" fill="#9CBF83"/>
+    <g fill="#7FA76B"><circle cx="60" cy="230" r="44"/><circle cx="740" cy="236" r="40"/></g>
+    <path d="M60 320 V250 M740 320 V256" stroke="#8A6542" stroke-width="12"/>
+    <!-- nhà gỗ -->
+    <g transform="translate(110,120)">
+      <path d="M0 110 L130 10 L260 110 Z" fill="#C8553D" stroke="#6E4F33" stroke-width="3"/>
+      <rect x="22" y="108" width="216" height="112" fill="#C99A6A" stroke="#6E4F33" stroke-width="3"/>
+      <g stroke="#A97E52" stroke-width="2"><path d="M22 136 H238 M22 164 H238 M22 192 H238"/></g>
+      <rect x="104" y="140" width="52" height="80" rx="8" fill="#7A5638" stroke="#6E4F33" stroke-width="2.5"/>
+      <rect x="40" y="130" width="44" height="40" rx="6" fill="#FDE9A6" stroke="#6E4F33" stroke-width="2.5"/>
+      <rect x="176" y="130" width="44" height="40" rx="6" fill="#FDE9A6" stroke="#6E4F33" stroke-width="2.5"/>
+    </g>
+    <!-- 3 bát cháo -->
+    <g transform="translate(150,380)" stroke="#6E4F33" stroke-width="2.5">
+      <path d="M0 0 Q36 40 72 0 Z" fill="#F7EFE1"/><path d="M90 6 Q116 34 142 6 Z" fill="#F7EFE1"/><path d="M160 10 Q178 30 196 10 Z" fill="#F7EFE1"/>
+    </g>
+    <!-- 3 chú gấu -->
+    <g transform="translate(420,200)">
+      <g>
+        <circle cx="60" cy="40" r="20" fill="#9C6B49" stroke="#6E4F33" stroke-width="2.6"/><circle cx="140" cy="40" r="20" fill="#9C6B49" stroke="#6E4F33" stroke-width="2.6"/>
+        <circle cx="100" cy="80" r="54" fill="#9C6B49" stroke="#6E4F33" stroke-width="3"/>
+        <ellipse cx="100" cy="98" rx="24" ry="18" fill="#E2BE96"/><circle cx="80" cy="74" r="5" fill="#3E2F26"/><circle cx="79" cy="72.7" r="1.8" fill="#FFF"/><circle cx="120" cy="74" r="5" fill="#3E2F26"/><circle cx="119" cy="72.7" r="1.8" fill="#FFF"/>
+        <circle cx="100" cy="92" r="6" fill="#3E2F26"/>
+        <rect x="56" y="128" width="88" height="92" rx="30" fill="#9C6B49" stroke="#6E4F33" stroke-width="3"/>
+      </g>
+      <g transform="translate(150,40)">
+        <circle cx="45" cy="38" r="15" fill="#B9845A" stroke="#6E4F33" stroke-width="2.5"/><circle cx="105" cy="38" r="15" fill="#B9845A" stroke="#6E4F33" stroke-width="2.5"/>
+        <circle cx="75" cy="70" r="42" fill="#B9845A" stroke="#6E4F33" stroke-width="3"/>
+        <ellipse cx="75" cy="84" rx="18" ry="14" fill="#EBCDA8"/><circle cx="60" cy="64" r="4" fill="#3E2F26"/><circle cx="59" cy="62.7" r="1.4" fill="#FFF"/><circle cx="90" cy="64" r="4" fill="#3E2F26"/><circle cx="89" cy="62.7" r="1.4" fill="#FFF"/><circle cx="75" cy="80" r="5" fill="#3E2F26"/>
+        <path d="M40 86 Q20 60 34 44" stroke="#E07A5F" stroke-width="0"/>
+        <rect x="42" y="106" width="66" height="74" rx="24" fill="#B9845A" stroke="#6E4F33" stroke-width="3"/>
+        <path d="M42 120 H108" stroke="#E07A5F" stroke-width="8"/>
+      </g>
+      <g transform="translate(270,90)">
+        <circle cx="30" cy="30" r="11" fill="#C99567" stroke="#6E4F33" stroke-width="2.4"/><circle cx="70" cy="30" r="11" fill="#C99567" stroke="#6E4F33" stroke-width="2.4"/>
+        <circle cx="50" cy="52" r="30" fill="#C99567" stroke="#6E4F33" stroke-width="2.8"/>
+        <ellipse cx="50" cy="62" rx="13" ry="10" fill="#F0D6B4"/><circle cx="40" cy="48" r="3.4" fill="#3E2F26"/><circle cx="39" cy="46.7" r="1.2" fill="#FFF"/><circle cx="60" cy="48" r="3.4" fill="#3E2F26"/><circle cx="59" cy="46.7" r="1.2" fill="#FFF"/><circle cx="50" cy="59" r="4" fill="#3E2F26"/><circle cx="32" cy="60" r="6" fill="#F09E97" opacity="0.5"/><circle cx="68" cy="60" r="6" fill="#F09E97" opacity="0.5"/>
+        <rect x="28" y="78" width="44" height="52" rx="18" fill="#C99567" stroke="#6E4F33" stroke-width="2.8"/>
+      </g>
+    </g>
+    <!-- cô bé tóc vàng -->
+    <g transform="translate(330,250)">
+      <circle cx="40" cy="40" r="36" fill="#F4C842" stroke="#6E4F33" stroke-width="2.6"/>
+      <circle cx="40" cy="46" r="26" fill="#F6D2B0" stroke="#6E4F33" stroke-width="2.6"/>
+      <circle cx="31" cy="46" r="3.4" fill="#3E2F26"/><circle cx="30" cy="44.7" r="1.2" fill="#FFF"/><circle cx="49" cy="46" r="3.4" fill="#3E2F26"/><circle cx="48" cy="44.7" r="1.2" fill="#FFF"/><circle cx="26" cy="56" r="6" fill="#F09E97" opacity="0.5"/><circle cx="54" cy="56" r="6" fill="#F09E97" opacity="0.5"/>
+      <path d="M33 60 Q40 66 47 60" stroke="#6E4F33" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M14 78 H66 L76 150 H4 Z" fill="#659EC7" stroke="#6E4F33" stroke-width="2.6"/>
+    </g>
+  </g>
+  <rect x="18" y="18" width="764" height="414" rx="22" stroke="#E4D6C2" stroke-width="3"/>
+</svg>
