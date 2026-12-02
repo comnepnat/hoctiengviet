@@ -6,7 +6,7 @@ import { FAIRY_TALES_SHORT } from '../js/data/fairytalesShort.js';
 import { DAILY_STORIES } from '../js/data/stories.js';
 import { ART_MAP } from '../js/illustrations/art.js';
 import { applyDialect, localizeText } from '../js/services/dialect.js';
-import { SONGS, SONG_FILTERS, melodyForLine, detectTone } from '../js/data/songs.js';
+import { SONGS, SONG_FILTERS, melodyForLine, detectTone, KNOWN_NOTES } from '../js/data/songs.js';
 
 const words = (s) => s.trim().split(/\s+/).length;
 const VALID_SFX = ['bell', 'bird', 'bounce', 'car', 'cat', 'celebrate', 'chime', 'clap', 'cow', 'crunch', 'dog', 'drum', 'duck', 'guitar', 'gulp', 'horse', 'hug', 'knock', 'lullaby', 'magic', 'page', 'pig', 'plane', 'rain', 'rooster', 'sparkle', 'splash', 'tap', 'train', 'warm', 'water', 'wind'];
@@ -109,4 +109,22 @@ test('giai điệu đi theo dấu thanh, mỗi tiếng một nốt, tiếng cu�
   assert.deepEqual(m.map((n) => n.text), ['Kéo', 'cưa', 'lừa', 'xẻ']);
   assert.deepEqual(m.map((n) => n.beats), [1, 1, 1, 2]);
   assert.ok(m.every((n) => n.freq > 200 && n.freq < 600));
+});
+
+test('bài có giai điệu gốc: mỗi tiếng đúng một nốt, nốt hợp lệ, có ghi nguồn giai điệu', () => {
+  const withMelody = SONGS.filter((s) => s.melody);
+  assert.ok(withMelody.length >= 6);
+  for (const s of withMelody) {
+    assert.ok(s.credit, s.id);
+    assert.equal(s.melody.length, s.lyrics.length, s.id);
+    s.lyrics.forEach((line, i) => {
+      const tokens = s.melody[i].trim().split(/\s+/);
+      assert.equal(tokens.length, melodyForLine(line).length, `${s.id} câu ${i + 1}: "${line}"`);
+      for (const t of tokens) {
+        const [note, beats] = t.split(':');
+        assert.ok(KNOWN_NOTES.includes(note), `${s.id}: ${t}`);
+        if (beats) assert.ok(Number(beats) > 0, `${s.id}: ${t}`);
+      }
+    });
+  }
 });

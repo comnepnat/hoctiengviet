@@ -236,7 +236,13 @@ const SONG_ALIASES = {
   'ong-giang': ['ông giẳng', 'ông giẳng ông giăng'],
   'dem-sao': ['đếm sao', 'bé đếm sao', 'ngôi sao'],
   'chuc-ngu-ngon': ['chúc ngủ ngon'],
-  'mua-ru': ['mưa ru']
+  'mua-ru': ['mưa ru'],
+  'ngoi-sao-nho': ['ngôi sao nhỏ', 'sao nhỏ lấp lánh', 'twinkle', 'lấp lánh'],
+  'be-ngu-day-chua': ['bé ngủ dậy chưa', 'frère jacques', 'frere jacques', 'kìa con bướm vàng', 'con bướm vàng'],
+  'cheo-thuyen': ['chèo thuyền', 'chèo chèo chèo', 'row row'],
+  'trang-trai': ['trang trại', 'nông trại', 'old macdonald', 'ê i ê i ô'],
+  'cuu-con': ['cừu con', 'chú cừu', 'mary had a little lamb'],
+  'ru-brahms': ['brahms', 'bé ngủ đi nào', 'à ơi bé ngủ đi nào']
 };
 
 const SONG_ENTITIES = SONGS.map((s) => ({

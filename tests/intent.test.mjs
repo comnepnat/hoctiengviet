@@ -61,6 +61,8 @@ const cases = [
   ['hát bài công cha như núi thái sơn', 'song', (p) => p.songId === 'cong-cha'],
   ['ru em em ngủ cho muồi', 'song', (p) => p.songId === 'ru-em-cho-muoi'],
   ['hát ru gió đưa gió đẩy', 'song', (p) => p.songId === 'gio-dua-gio-day'],
+  ['hát bài ngôi sao nhỏ', 'song', (p) => p.songId === 'ngoi-sao-nho'],
+  ['hát bài trang trại', 'song', (p) => p.songId === 'trang-trai'],
   ['asdfgh', 'unknown'],
   ['', 'help']
 ];

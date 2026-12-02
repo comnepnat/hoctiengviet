@@ -6,7 +6,7 @@
  * - Ba Mẹ tự thu giọng hát thật cho từng bài (lưu offline trong IndexedDB)
  */
 
-import { SONGS, SONG_FILTERS, SONG_KIND_LABELS, melodyForLine, getSongById } from '../data/songs.js';
+import { SONGS, SONG_FILTERS, SONG_KIND_LABELS, melodyForLine, melodyForSongLine, getSongById } from '../data/songs.js';
 import { deleteParentRecording, getParentRecording, saveParentRecording } from '../services/storage.js';
 import { playBlob, playNote, playSfx, speakText, stopSpeaking } from '../services/audio.js';
 import { startParentRecording, stopActiveListening } from '../services/voice.js';
@@ -143,6 +143,7 @@ export function renderSongsView(container, { spawnStars, showToast, params = {} 
           <div>
             <p class="song-player__kind">${SONG_KIND_LABELS[song.kind]}</p>
             <h1 class="song-player__title">${escapeHtml(song.title)}</h1>
+            ${song.credit ? `<p class="song-player__credit">${escapeHtml(song.credit)}</p>` : ''}
           </div>
         </div>
 
@@ -309,7 +310,7 @@ export function renderSongsView(container, { spawnStars, showToast, params = {} 
     await wait(250);
 
     for (let li = 0; li < song.lyrics.length; li++) {
-      const notes = melodyForLine(song.lyrics[li]);
+      const notes = melodyForSongLine(song, li);
       // Nốt trầm nhẹ đầu mỗi câu làm nền
       if (token !== playToken) return;
       playNote(li % 2 === 0 ? 130.81 : 196.0, (beatMs * 2) / 1000, { type: 'sine', volume: soft ? 0.04 : 0.05 });

@@ -2839,6 +2839,7 @@
 }
 .song-card--dongdao .song-card__emoji { background: var(--accent-sage-soft); }
 .song-card--hatru .song-card__emoji { background: var(--accent-plum-soft); }
+.song-card--thegioi .song-card__emoji { background: var(--accent-sky-soft); }
 
 .song-card__body {
   flex: 1 1 auto;
@@ -2899,6 +2900,13 @@
 }
 .song-player--dongdao .song-player__emoji { background: var(--accent-sage-soft); }
 .song-player--hatru .song-player__emoji { background: var(--accent-plum-soft); }
+.song-player--thegioi .song-player__emoji { background: var(--accent-sky-soft); }
+.song-player__credit {
+  margin-top: 2px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
 .song-player__kind {
   font-size: 0.8rem;
   font-weight: 800;
