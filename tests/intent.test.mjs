@@ -58,6 +58,9 @@ const cases = [
   ['kể truyện sư tử và chuột', 'fairytale', (p) => p.storyId === 'su-tu-va-chuot'],
   ['cô bé tóc vàng và ba chú gấu', 'fairytale', (p) => p.storyId === 'toc-vang-ba-chu-gau'],
   ['kể chuyện gà mái đỏ', 'fairytale', (p) => p.storyId === 'ga-mai-do'],
+  ['hát bài công cha như núi thái sơn', 'song', (p) => p.songId === 'cong-cha'],
+  ['ru em em ngủ cho muồi', 'song', (p) => p.songId === 'ru-em-cho-muoi'],
+  ['hát ru gió đưa gió đẩy', 'song', (p) => p.songId === 'gio-dua-gio-day'],
   ['asdfgh', 'unknown'],
   ['', 'help']
 ];

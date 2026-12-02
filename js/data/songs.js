@@ -1,8 +1,8 @@
 /**
  * Bài hát thiếu nhi — Đồng dao, Hát ru & Bài hát Gấu Mây
  *
- * - Đồng dao & ca dao hát ru: lời dân gian truyền miệng.
- * - "Bài hát Gấu Mây": lời mới viết riêng cho app (sinh hoạt hằng ngày, câu 4–5 tiếng cho bé dễ hát theo).
+ * - Đồng dao & ca dao hát ru (Bắc, Trung, Nam): lời dân gian truyền miệng.
+ * - "Bài hát Gấu Mây" và một số bài ru ghi "lời mới": viết riêng cho app (câu 4–5 tiếng cho bé dễ hát theo).
  *
  * Giai điệu hộp nhạc được tạo tự động theo dấu thanh của từng tiếng (giống cách đồng dao, hát ru
  * Việt Nam "theo lời": thanh sắc/ngã lên cao, thanh huyền/nặng xuống thấp) trên âm giai ngũ cung,
@@ -290,6 +290,190 @@ export const SONGS = [
       'Mai dậy cùng chơi'
     ],
     tip: 'Bài hát ru lời mới của Gấu Mây. Hát chậm, giọng nhỏ dần ở câu cuối.'
+  },
+  {
+    id: 'ru-con-ngu-cho-lanh',
+    title: 'Ru con con ngủ cho lành',
+    kind: 'hatru',
+    emoji: '🐘',
+    tempo: 66,
+    bedtime: true,
+    lyrics: [
+      'À ơi',
+      'Ru con con ngủ cho lành',
+      'Để mẹ gánh nước rửa bành con voi',
+      'Muốn coi lên núi mà coi',
+      'Coi bà quản tượng cưỡi voi bành vàng',
+      'À ơi, à ơi'
+    ],
+    tip: 'Ca dao hát ru miền Bắc. Ôm bé đung đưa, ngân dài chữ "à ơi" và hát nhỏ dần.'
+  },
+  {
+    id: 'ru-em-cho-muoi',
+    title: 'Ru em em ngủ cho muồi',
+    kind: 'hatru',
+    emoji: '🛶',
+    tempo: 66,
+    bedtime: true,
+    lyrics: [
+      'Ạ ơ',
+      'Ru em em ngủ cho muồi',
+      'Để mẹ đi chợ mua vôi ăn trầu',
+      'Mua vôi chợ Quán, chợ Cầu',
+      'Mua cau Nam Phổ, mua trầu chợ Dinh'
+    ],
+    tip: 'Điệu ru xứ Huế. Hát thật chậm, kéo dài tiếng cuối mỗi câu, vỗ nhẹ lưng bé theo nhịp.'
+  },
+  {
+    id: 'bong-bong-me-be',
+    title: 'Bồng bồng mẹ bế con sang',
+    kind: 'hatru',
+    emoji: '🌉',
+    tempo: 66,
+    bedtime: true,
+    lyrics: [
+      'À ơi',
+      'Bồng bồng mẹ bế con sang',
+      'Đò dọc quan cấm, đò ngang không chèo',
+      'Muốn sang thì bắc cầu kiều',
+      'Muốn con hay chữ thì yêu lấy thầy'
+    ],
+    tip: 'Bế bé trên tay, đung đưa sang trái sang phải như con đò nhỏ trong lúc hát.'
+  },
+  {
+    id: 'cong-cha',
+    title: 'Công cha như núi Thái Sơn',
+    kind: 'hatru',
+    emoji: '⛰️',
+    tempo: 66,
+    bedtime: true,
+    lyrics: [
+      'À ơi',
+      'Công cha như núi Thái Sơn',
+      'Nghĩa mẹ như nước trong nguồn chảy ra',
+      'Một lòng thờ mẹ kính cha',
+      'Cho tròn chữ hiếu mới là đạo con',
+      'À ơi, à ơi'
+    ],
+    tip: 'Câu ca dao quen thuộc nhất của ông bà. Hát xong thì thầm với bé: "Ba mẹ thương con nhiều lắm."'
+  },
+  {
+    id: 'cai-ngu',
+    title: 'Cái ngủ mày ngủ cho lâu',
+    kind: 'hatru',
+    emoji: '🐟',
+    tempo: 66,
+    bedtime: true,
+    lyrics: [
+      'À ơi',
+      'Cái ngủ mày ngủ cho lâu',
+      'Mẹ mày đi cấy đồng sâu chưa về',
+      'Bắt được con giếc con trê',
+      'Cầm cổ lôi về cho cái ngủ ăn'
+    ],
+    tip: 'Lời ru đồng quê: "cái ngủ" là giấc ngủ của bé. Hát nhẹ, nhịp đều như tiếng võng kẽo kẹt.'
+  },
+  {
+    id: 'meo-cho-co-long',
+    title: 'Con mèo con chó có lông',
+    kind: 'hatru',
+    emoji: '🐈',
+    tempo: 66,
+    bedtime: true,
+    lyrics: [
+      'À ơi',
+      'Con mèo con chó có lông',
+      'Bụi tre có mắt, nồi đồng có quai',
+      'À ơi, à ơi'
+    ],
+    tip: 'Bài ru ngắn, hát lặp lại nhiều lần. Ban ngày có thể chỉ cho bé xem lông mèo, quai nồi.'
+  },
+  {
+    id: 'gio-dua-gio-day',
+    title: 'Gió đưa gió đẩy',
+    kind: 'hatru',
+    emoji: '🌾',
+    tempo: 66,
+    bedtime: true,
+    lyrics: [
+      'Ầu ơ',
+      'Gió đưa gió đẩy',
+      'Về rẫy ăn còng',
+      'Về sông ăn cá',
+      'Về đồng ăn cua',
+      'Ầu ơ, ầu ơ'
+    ],
+    tip: 'Điệu ru miền Nam. Đưa võng hoặc đung đưa bé theo nhịp "gió đưa, gió đẩy".'
+  },
+  {
+    id: 'ong-giang',
+    title: 'Ông giẳng ông giăng',
+    kind: 'hatru',
+    emoji: '🌕',
+    tempo: 72,
+    bedtime: true,
+    lyrics: [
+      'Ông giẳng ông giăng',
+      'Xuống chơi với tôi',
+      'Có bầu có bạn',
+      'Có ván cơm xôi',
+      'Có nồi cơm nếp',
+      'Có nệp bánh chưng'
+    ],
+    tip: 'Đồng dao gọi ông trăng, hay hát ru buổi tối. Bế bé ra cửa sổ ngắm trăng rồi hát nhỏ.'
+  },
+  {
+    id: 'dem-sao',
+    title: 'Bé đếm sao',
+    kind: 'hatru',
+    emoji: '⭐',
+    tempo: 70,
+    bedtime: true,
+    lyrics: [
+      'Một ngôi sao nhỏ',
+      'Hai ngôi sao xinh',
+      'Ba ngôi sao sáng',
+      'Nháy mắt lung linh',
+      'Bé ơi nhắm mắt',
+      'Sao ru bé ngủ',
+      'À ơi, à ơi'
+    ],
+    tip: 'Bài hát ru lời mới của Gấu Mây. Giơ từng ngón tay khi đếm sao, đến câu "nhắm mắt" thì cùng bé nhắm mắt.'
+  },
+  {
+    id: 'chuc-ngu-ngon',
+    title: 'Chúc ngủ ngon',
+    kind: 'hatru',
+    emoji: '🌙',
+    tempo: 70,
+    bedtime: true,
+    lyrics: [
+      'Chúc mèo ngủ ngon',
+      'Chúc cún ngủ ngon',
+      'Chúc gà ngủ ngon',
+      'Chúc trăng ngủ ngon',
+      'Chúc ba ngủ ngon',
+      'Chúc mẹ ngủ ngon',
+      'Bé cũng ngủ ngon'
+    ],
+    tip: 'Bài hát ru lời mới của Gấu Mây. Đổi tên con vật, đồ chơi bé yêu thích để bé chúc ngủ ngon từng bạn.'
+  },
+  {
+    id: 'mua-ru',
+    title: 'Mưa ru',
+    kind: 'hatru',
+    emoji: '🌧️',
+    tempo: 66,
+    bedtime: true,
+    lyrics: [
+      'Mưa rơi tí tách',
+      'Tí tách ngoài hiên',
+      'Bé nằm thật yên',
+      'Nghe mưa hát khẽ',
+      'Ru bé ngủ say',
+      'À ơi, à ơi'
+    ],
+    tip: 'Bài hát ru lời mới của Gấu Mây. Gõ nhẹ đầu ngón tay lên chăn như tiếng mưa "tí tách".'
   }
 ];
 

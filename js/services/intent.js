@@ -225,7 +225,18 @@ const SONG_ALIASES = {
   'ai-keu-the-nao': ['ai kêu thế nào'],
   'vi-dau': ['ví dầu', 'ầu ơ', 'ầu ơ ví dầu', 'cầu ván'],
   'gio-mua-thu': ['gió mùa thu'],
-  'gau-may-di-ngu': ['gấu mây đi ngủ']
+  'gau-may-di-ngu': ['gấu mây đi ngủ'],
+  'ru-con-ngu-cho-lanh': ['ru con con ngủ cho lành', 'ngủ cho lành', 'rửa bành con voi'],
+  'ru-em-cho-muoi': ['ru em', 'ngủ cho muồi', 'ru em em ngủ cho muồi', 'ru huế'],
+  'bong-bong-me-be': ['bồng bồng', 'bồng bồng mẹ bế con sang'],
+  'cong-cha': ['công cha', 'công cha như núi thái sơn', 'núi thái sơn'],
+  'cai-ngu': ['cái ngủ', 'cái ngủ mày ngủ cho lâu'],
+  'meo-cho-co-long': ['con mèo con chó có lông', 'có lông'],
+  'gio-dua-gio-day': ['gió đưa gió đẩy', 'gió đưa'],
+  'ong-giang': ['ông giẳng', 'ông giẳng ông giăng'],
+  'dem-sao': ['đếm sao', 'bé đếm sao', 'ngôi sao'],
+  'chuc-ngu-ngon': ['chúc ngủ ngon'],
+  'mua-ru': ['mưa ru']
 };
 
 const SONG_ENTITIES = SONGS.map((s) => ({
