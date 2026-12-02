@@ -248,7 +248,7 @@ export function renderHomeView(container, helpers) {
   };
 
   const runCommand = (text) => {
-    const intent = parseIntent(text);
+    const intent = parseIntent(text, { extraSongs: loadState().customSongs || [] });
     clearTimeout(navTimer);
     playSfx('tap');
 

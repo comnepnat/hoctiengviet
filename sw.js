@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bi-bo-v10';
+const CACHE_NAME = 'bi-bo-v11';
 const ASSETS = [
   './',
   './index.html',

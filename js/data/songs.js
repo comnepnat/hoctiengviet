@@ -11,6 +11,7 @@
 
 export const SONG_FILTERS = [
   { id: 'all', label: 'Tất cả', icon: '🎵' },
+  { id: 'custom', label: 'Bài của Ba Mẹ', icon: '💛' },
   { id: 'dongdao', label: 'Đồng dao', icon: '👐' },
   { id: 'gaumay', label: 'Bài hát Gấu Mây', icon: '🐻' },
   { id: 'thegioi', label: 'Giai điệu thế giới', icon: '🌍' },
@@ -635,6 +636,7 @@ export const SONG_KIND_LABELS = {
   dongdao: 'Đồng dao',
   gaumay: 'Bài hát Gấu Mây',
   thegioi: 'Giai điệu thế giới',
+  custom: 'Bài Ba Mẹ tự thêm',
   hatru: 'Hát ru'
 };
 
@@ -704,6 +706,40 @@ export function melodyForSongLine(song, li) {
   });
 }
 
-export function getSongById(id) {
-  return SONGS.find((s) => s.id === id) || null;
+export function getSongById(id, customSongs = []) {
+  return customSongs.find((s) => s.id === id) || SONGS.find((s) => s.id === id) || null;
+}
+
+/* ---------- Bài Ba Mẹ tự thêm (lưu trên máy) ---------- */
+
+export const CUSTOM_SONG_LIMITS = { title: 60, lines: 40, lineLength: 80 };
+
+/**
+ * Chuẩn hóa bài Ba Mẹ nhập: mỗi dòng một câu, bỏ dòng trống.
+ * @returns {{ song?: object, error?: string }}
+ */
+export function buildCustomSong({ id, title, lyricsText, mood = 'vui' }) {
+  const cleanTitle = String(title || '').replace(/\s+/g, ' ').trim().slice(0, CUSTOM_SONG_LIMITS.title);
+  const lyrics = String(lyricsText || '')
+    .split(/\r?\n/)
+    .map((l) => l.replace(/\s+/g, ' ').trim().slice(0, CUSTOM_SONG_LIMITS.lineLength))
+    .filter((l) => /\p{L}/u.test(l))
+    .slice(0, CUSTOM_SONG_LIMITS.lines);
+  if (!cleanTitle) return { error: 'Ba Mẹ nhập tên bài hát nhé.' };
+  if (!lyrics.length) return { error: 'Ba Mẹ nhập lời bài hát, mỗi câu một dòng nhé.' };
+  const isLullaby = mood === 'ru';
+  return {
+    song: {
+      id: id || `custom-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+      title: cleanTitle,
+      kind: 'custom',
+      mood: isLullaby ? 'ru' : 'vui',
+      emoji: isLullaby ? '🌙' : '💛',
+      tempo: isLullaby ? 68 : 104,
+      bedtime: isLullaby,
+      credit: 'Bài Ba Mẹ tự thêm · chỉ lưu trên máy này',
+      lyrics,
+      tip: 'Hộp nhạc chơi giai điệu tự tạo theo dấu thanh, có thể khác giai điệu thật của bài. Ba Mẹ bấm "Thu giọng hát" để bé nghe đúng bài nhé.'
+    }
+  };
 }

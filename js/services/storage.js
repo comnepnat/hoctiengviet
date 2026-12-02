@@ -27,7 +27,8 @@ const DEFAULT_STATE = {
   timerMinutes: 15, // 0 = tắt hẹn giờ
   echoEnabled: true,
   dailyTipIndex: 0,
-  dialect: 'goc' // 'goc' | 'bac' | 'nam' — từ ngữ theo vùng miền
+  dialect: 'goc', // 'goc' | 'bac' | 'nam' — từ ngữ theo vùng miền
+  customSongs: [] // bài hát Ba Mẹ tự thêm (chỉ lưu trên máy)
 };
 
 export function loadState() {
@@ -61,6 +62,21 @@ export function saveState(partial) {
     // Bỏ qua nếu trình duyệt chặn storage
   }
   return next;
+}
+
+/** Bài hát Ba Mẹ tự thêm */
+export function getCustomSongs() {
+  const list = loadState().customSongs;
+  return Array.isArray(list) ? list : [];
+}
+
+export function saveCustomSong(song) {
+  const list = getCustomSongs().filter((s) => s.id !== song.id);
+  saveState({ customSongs: [song, ...list] });
+}
+
+export function removeCustomSong(id) {
+  saveState({ customSongs: getCustomSongs().filter((s) => s.id !== id) });
 }
 
 /** Khóa API của hãng giọng AI đang chọn (rỗng nếu chưa nhập hoặc đang dùng giọng trình duyệt). */
