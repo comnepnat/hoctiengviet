@@ -44,7 +44,7 @@ export const AI_VOICE_PRESETS = {
   ]
 };
 
-function getAudioContext() {
+export function getAudioContext() {
   if (!audioCtx) {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (Ctx) audioCtx = new Ctx();
@@ -516,9 +516,7 @@ export function getLastAiVoiceError() {
 
 export function prefetchAiParagraph(text) {
   const state = loadState();
-  if (!text || !state.voiceProvider || state.voiceProvider === 'browser' || !state.aiApiKey?.trim()) {
-    return;
-  }
+  if (!text || !getAiApiKey(state)) return;
   fetchAiSpeechBlob(text, state).catch(() => {});
 }
 

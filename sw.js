@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bi-bo-v12';
+const CACHE_NAME = 'bi-bo-v14';
 const ASSETS = [
   './',
   './index.html',
@@ -22,6 +22,7 @@ const ASSETS = [
   './js/services/voice.js',
   './js/services/intent.js',
   './js/services/dialect.js',
+  './js/services/musicBox.js',
   './js/views/home.js',
   './js/views/cards.js',
   './js/views/listenGame.js',

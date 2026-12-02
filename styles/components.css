@@ -3101,3 +3101,19 @@
   font-weight: 700;
 }
 .song-form .song-btn { margin-top: 8px; }
+
+/* Gắn file bài hát */
+.song-btn--file { background: var(--accent-sky-soft); color: var(--accent-sky-dark); }
+.small-action-btn--file {
+  cursor: pointer;
+  background: var(--accent-sky-soft);
+  color: var(--accent-sky-dark);
+  border-color: rgba(101, 158, 199, 0.4);
+}
+.visually-hidden-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}

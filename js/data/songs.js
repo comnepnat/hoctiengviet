@@ -653,7 +653,8 @@ const NOTE_FREQ = {
   G4: 392.0,
   A4: 440.0,
   B4: 493.88,
-  C5: 523.25
+  C5: 523.25,
+  D5: 587.33
 };
 
 export const KNOWN_NOTES = Object.keys(NOTE_FREQ);
@@ -669,41 +670,103 @@ export function detectTone(syllable) {
   return 'ngang';
 }
 
-const TONE_NOTE = {
-  ngang: 'G4',
-  huyen: 'D4',
-  sac: 'A4',
-  hoi: 'E4',
-  nga: 'C5',
-  nang: 'C4'
-};
+// Âm giai ngũ cung từ thấp tới cao — giai điệu tự tạo chỉ đi trên các nốt này nên luôn êm tai
+const PENTA = ['G3', 'A3', 'C4', 'D4', 'E4', 'G4', 'A4', 'C5', 'D5'];
 
-/**
- * Tạo giai điệu cho một câu hát: mỗi tiếng một nốt (theo dấu thanh), tiếng cuối câu ngân dài 2 phách.
- * @returns {{ text: string, note: string, freq: number, beats: number }[]}
- */
-export function melodyForLine(line) {
-  const syllables = String(line || '')
+// Vùng cao độ "muốn tới" của từng thanh (vị trí trong PENTA): sắc/ngã cao, huyền/nặng thấp
+const TONE_TARGET = { ngang: 5, huyen: 3, sac: 6, hoi: 4, nga: 7, nang: 2 };
+
+const INTERJECTIONS = new Set(['à', 'ơi', 'ầu', 'ạ', 'ơ', 'ời', 'hời', 'ru']);
+
+function splitSyllables(line) {
+  return String(line || '')
     .split(/\s+/)
     .filter((s) => /\p{L}/u.test(s));
-  return syllables.map((text, i) => {
-    const note = TONE_NOTE[detectTone(text)];
-    return { text, note, freq: NOTE_FREQ[note], beats: i === syllables.length - 1 ? 2 : 1 };
-  });
+}
+
+function bare(syllable) {
+  return syllable.toLowerCase().replace(/[^\p{L}]/gu, '');
+}
+
+export function isLullabySong(song) {
+  return Boolean(song && (song.kind === 'hatru' || song.mood === 'ru'));
 }
 
 /**
- * Giai điệu của câu thứ li trong bài: bài có giai điệu gốc (melody) thì dùng đúng nốt gốc,
- * còn lại tạo theo dấu thanh.
+ * Tạo giai điệu cho một câu theo dấu thanh:
+ * - mỗi bước chỉ đi tối đa 2 nốt ngũ cung về phía "vùng" của thanh (không nhảy quãng xa),
+ * - không lặp một nốt quá 2 lần liền,
+ * - tiếng cuối câu nghỉ về nốt vững (Đô/Mi/Son), câu cuối bài về Đô cho tròn bài.
+ * @param {string} line
+ * @param {{ prevIndex?: number|null, isLastLine?: boolean, lullaby?: boolean }} [opts]
+ * @returns {{ text: string, note: string, freq: number, beats: number, index: number }[]}
  */
-export function melodyForSongLine(song, li) {
-  const auto = melodyForLine(song.lyrics[li]);
-  if (!song.melody || !song.melody[li]) return auto;
-  const tokens = song.melody[li].trim().split(/\s+/);
-  return auto.map((syl, i) => {
-    const [note, beats] = (tokens[i] || 'C4').split(':');
-    return { text: syl.text, note, freq: NOTE_FREQ[note] || NOTE_FREQ.C4, beats: beats ? Number(beats) : 1 };
+export function melodyForLine(line, { prevIndex = null, isLastLine = false, lullaby = false } = {}) {
+  const syllables = splitSyllables(line);
+  const n = syllables.length;
+
+  // Câu "À ơi", "Ầu ơ"… → tiếng ngân thả dần xuống như lời ru
+  if (n > 0 && n <= 4 && syllables.every((s) => INTERJECTIONS.has(bare(s)))) {
+    const path = [6, 5, 4, 5, 4, 2];
+    return syllables.map((text, i) => {
+      const index = i === n - 1 ? (isLastLine ? 2 : 4) : path[i % path.length];
+      return { text, note: PENTA[index], freq: NOTE_FREQ[PENTA[index]], beats: i === n - 1 ? 3 : 2, index };
+    });
+  }
+
+  let prev = prevIndex;
+  let prev2 = null;
+  return syllables.map((text, i) => {
+    const target = TONE_TARGET[detectTone(text)];
+    let index;
+    if (prev === null) {
+      index = Math.min(6, Math.max(2, target));
+    } else {
+      const step = Math.max(-2, Math.min(2, target - prev));
+      index = prev + step;
+      if (step === 0 && prev2 === prev) index = prev + (prev >= 5 ? -1 : 1);
+    }
+    index = Math.max(1, Math.min(8, index));
+
+    const last = i === n - 1;
+    if (last) {
+      const homes = isLastLine ? [2, 7] : [2, 4, 5];
+      index = homes.reduce((best, h) => (Math.abs(h - index) < Math.abs(best - index) ? h : best), homes[0]);
+    }
+    prev2 = prev;
+    prev = index;
+
+    let beats = 1;
+    if (lullaby) beats = last ? 3 : i % 2 === 1 ? 1.5 : 1;
+    else if (last) beats = 2;
+    return { text, note: PENTA[index], freq: NOTE_FREQ[PENTA[index]], beats, index };
   });
+}
+
+/** Giai điệu cả bài (mỗi câu nối tiếp câu trước cho liền mạch). Bài có giai điệu gốc thì dùng đúng nốt gốc. */
+const songMelodyCache = new Map();
+
+export function melodyForSong(song) {
+  const key = `${song.id}|${song.lyrics.join('/')}|${song.mood || ''}`;
+  if (songMelodyCache.has(key)) return songMelodyCache.get(key);
+  const lullaby = isLullabySong(song);
+  let prevIndex = null;
+  const lines = song.lyrics.map((line, li) => {
+    const auto = melodyForLine(line, { prevIndex, isLastLine: li === song.lyrics.length - 1, lullaby });
+    if (auto.length) prevIndex = auto[auto.length - 1].index;
+    if (!song.melody || !song.melody[li]) return auto;
+    const tokens = song.melody[li].trim().split(/\s+/);
+    return auto.map((syl, i) => {
+      const [note, beats] = (tokens[i] || 'C4').split(':');
+      return { text: syl.text, note, freq: NOTE_FREQ[note] || NOTE_FREQ.C4, beats: beats ? Number(beats) : 1 };
+    });
+  });
+  songMelodyCache.set(key, lines);
+  return lines;
+}
+
+export function melodyForSongLine(song, li) {
+  return melodyForSong(song)[li] || [];
 }
 
 export function getSongById(id, customSongs = []) {

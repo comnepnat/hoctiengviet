@@ -6,7 +6,7 @@ import { FAIRY_TALES_SHORT } from '../js/data/fairytalesShort.js';
 import { DAILY_STORIES } from '../js/data/stories.js';
 import { ART_MAP } from '../js/illustrations/art.js';
 import { applyDialect, localizeText } from '../js/services/dialect.js';
-import { SONGS, SONG_FILTERS, melodyForLine, detectTone, KNOWN_NOTES, buildCustomSong, getSongById } from '../js/data/songs.js';
+import { SONGS, SONG_FILTERS, melodyForLine, melodyForSong, detectTone, KNOWN_NOTES, buildCustomSong, getSongById } from '../js/data/songs.js';
 
 const words = (s) => s.trim().split(/\s+/).length;
 const VALID_SFX = ['bell', 'bird', 'bounce', 'car', 'cat', 'celebrate', 'chime', 'clap', 'cow', 'crunch', 'dog', 'drum', 'duck', 'guitar', 'gulp', 'horse', 'hug', 'knock', 'lullaby', 'magic', 'page', 'pig', 'plane', 'rain', 'rooster', 'sparkle', 'splash', 'tap', 'train', 'warm', 'water', 'wind'];
@@ -108,7 +108,24 @@ test('giai điệu đi theo dấu thanh, mỗi tiếng một nốt, tiếng cu�
   const m = melodyForLine('Kéo cưa lừa xẻ');
   assert.deepEqual(m.map((n) => n.text), ['Kéo', 'cưa', 'lừa', 'xẻ']);
   assert.deepEqual(m.map((n) => n.beats), [1, 1, 1, 2]);
-  assert.ok(m.every((n) => n.freq > 200 && n.freq < 600));
+  assert.ok(m.every((n) => n.freq > 190 && n.freq < 600));
+});
+
+test('giai điệu tự tạo đi mượt: không nhảy quá 2 nốt, câu kết về nốt vững, bài kết về Đô', () => {
+  for (const song of SONGS.filter((s) => !s.melody)) {
+    const lines = melodyForSong(song);
+    const flat = lines.flat();
+    assert.equal(flat.length, song.lyrics.map((l) => melodyForLine(l).length).reduce((a, b) => a + b, 0), song.id);
+    lines.forEach((notes, li) => {
+      const last = notes[notes.length - 1];
+      assert.ok(['C4', 'E4', 'G4', 'C5'].includes(last.note), `${song.id} câu ${li + 1} kết ở ${last.note}`);
+      for (let i = 1; i < notes.length; i++) {
+        if (i === notes.length - 1) continue; // nốt kết câu được phép về nốt vững
+        assert.ok(Math.abs(notes[i].index - notes[i - 1].index) <= 2, `${song.id} câu ${li + 1} nhảy xa`);
+      }
+    });
+    assert.ok(['C4', 'C5'].includes(flat[flat.length - 1].note), `${song.id} kết bài ở ${flat[flat.length - 1].note}`);
+  }
 });
 
 test('bài có giai điệu gốc: mỗi tiếng đúng một nốt, nốt hợp lệ, có ghi nguồn giai điệu', () => {
