@@ -14,7 +14,8 @@ import {
   CUSTOM_SONG_LIMITS,
   buildCustomSong,
   melodyForLine,
-  melodyForSongLine,
+  melodyForSong,
+  isLullabySong,
   getSongById
 } from '../data/songs.js';
 import {
@@ -26,6 +27,7 @@ import {
   saveParentRecording
 } from '../services/storage.js';
 import { playBlob, playNote, playSfx, speakText, stopSpeaking } from '../services/audio.js';
+import { playSong } from '../services/musicBox.js';
 import { startParentRecording, stopActiveListening } from '../services/voice.js';
 
 function songRecordingKey(songId) {
@@ -52,8 +54,14 @@ export function renderSongsView(container, { spawnStars, showToast, params = {} 
   let activeRecorder = null;
   let recordedIds = new Set();
 
+  let stopMusicBox = null;
+
   function stopPlayback() {
     playToken += 1;
+    if (stopMusicBox) {
+      stopMusicBox();
+      stopMusicBox = null;
+    }
     playMode = null;
     stopSpeaking();
     container.querySelectorAll('.song-line.is-active, .song-syl.is-active').forEach((el) => el.classList.remove('is-active'));
@@ -422,33 +430,24 @@ export function renderSongsView(container, { spawnStars, showToast, params = {} 
     }
   }
 
-  /* Hộp nhạc chơi giai điệu theo dấu thanh, sáng từng tiếng */
-  async function startMusic(song) {
+  /* Hộp nhạc chơi giai điệu (kèm đệm), sáng từng tiếng */
+  function startMusic(song) {
     stopPlayback();
     playMode = 'music';
     const token = playToken;
     updateControls();
-
-    const beatMs = 60000 / song.tempo;
-    const soft = song.kind === 'hatru' || song.mood === 'ru';
-    await wait(250);
-
-    for (let li = 0; li < song.lyrics.length; li++) {
-      const notes = melodyForSongLine(song, li);
-      // Nốt trầm nhẹ đầu mỗi câu làm nền
-      if (token !== playToken) return;
-      playNote(li % 2 === 0 ? 130.81 : 196.0, (beatMs * 2) / 1000, { type: 'sine', volume: soft ? 0.04 : 0.05 });
-      for (let si = 0; si < notes.length; si++) {
-        if (token !== playToken) return;
-        const n = notes[si];
-        const durMs = n.beats * beatMs;
-        playNote(n.freq, (durMs * 0.95) / 1000, { type: soft ? 'sine' : 'triangle', volume: soft ? 0.08 : 0.11 });
-        highlight(li, si);
-        await wait(durMs);
+    stopMusicBox = playSong({
+      lines: melodyForSong(song),
+      tempo: song.tempo,
+      lullaby: isLullabySong(song),
+      onNote: (li, si) => {
+        if (token === playToken) highlight(li, si);
+      },
+      onDone: () => {
+        stopMusicBox = null;
+        finishRound(song, token, startMusic);
       }
-      await wait(beatMs); // nghỉ một phách giữa các câu
-    }
-    finishRound(song, token, startMusic);
+    });
   }
 
   /* Giọng đọc từng câu, gõ nhịp nhẹ giữa các câu */
@@ -457,7 +456,7 @@ export function renderSongsView(container, { spawnStars, showToast, params = {} 
     playMode = 'read';
     const token = playToken;
     updateControls();
-    const isLullaby = song.kind === 'hatru' || song.mood === 'ru';
+    const isLullaby = isLullabySong(song);
     const rate = isLullaby ? 0.8 : 0.86;
 
     for (let li = 0; li < song.lyrics.length; li++) {
@@ -493,6 +492,10 @@ export function renderSongsView(container, { spawnStars, showToast, params = {} 
 
   return () => {
     playToken += 1;
+    if (stopMusicBox) {
+      stopMusicBox();
+      stopMusicBox = null;
+    }
     stopRecorder();
     stopActiveListening();
     stopSpeaking();

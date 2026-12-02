@@ -44,7 +44,7 @@ export const AI_VOICE_PRESETS = {
   ]
 };
 
-function getAudioContext() {
+export function getAudioContext() {
   if (!audioCtx) {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (Ctx) audioCtx = new Ctx();
