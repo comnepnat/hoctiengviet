@@ -79,6 +79,11 @@ function playTone(freq, duration = 0.16, { type = 'sine', volume = 0.14, delay =
   osc.stop(now + duration + 0.02);
 }
 
+/** Phát một nốt nhạc hộp (dùng cho mục Bài hát thiếu nhi). */
+export function playNote(freq, duration = 0.4, { type = 'triangle', volume = 0.1, delay = 0 } = {}) {
+  playTone(freq, duration, { type, volume, delay });
+}
+
 /* ---------- Nhạc nền hộp nhạc ru ngủ thì thầm ---------- */
 const LULLABY_NOTES = [
   523.25, 659.25, 783.99, 659.25, // C5 E5 G5 E5

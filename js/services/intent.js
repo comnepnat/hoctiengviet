@@ -10,12 +10,15 @@
  *   "cho bé xem các con vật"       → mở Sách tranh, chủ đề Bạn động vật
  *   "kể một truyện trước khi ngủ"  → chọn ngẫu nhiên một truyện êm dịu giờ ngủ
  *   "chơi trò chơi"                → Nghe & Tìm bạn
+ *   "hát bài kéo cưa lừa xẻ"       → mở & hát bài đồng dao
+ *   "hát ru bé ngủ"                → chọn một bài hát ru
  *   "hẹn giờ 10 phút"              → việc của Ba Mẹ → mở cổng Ba Mẹ (không vượt cổng bảo vệ)
  */
 
 import { VOCABULARY, CATEGORIES } from '../data/curriculum.js';
 import { FAIRY_TALES } from '../data/fairytales.js';
 import { DAILY_STORIES } from '../data/stories.js';
+import { SONGS } from '../data/songs.js';
 
 /* ---------- Chuẩn hóa chuỗi ---------- */
 
@@ -177,7 +180,13 @@ const FAIRY_ALIASES = {
   'vit-con-thien-nga': ['vịt con xấu xí', 'thiên nga', 'vịt con hóa thiên nga', 'vịt con hoá thiên nga', 'vịt con', 'con vịt'],
   'meo-di-hia': ['mèo đi hia', 'đi hia', 'chú mèo đi hia', 'con mèo'],
   'bach-tuyet-bay-chu-lun': ['bạch tuyết', 'bảy chú lùn', '7 chú lùn', 'chú lùn'],
-  'kien-va-ve-sau': ['kiến và ve sầu', 've sầu', 'con kiến', 'kiến']
+  'kien-va-ve-sau': ['kiến và ve sầu', 've sầu', 'con kiến', 'kiến'],
+  'coc-kien-troi': ['cóc kiện trời', 'con cóc', 'cóc', 'xin mưa', 'cậu ông trời'],
+  'tich-chu': ['tích chu', 'bà hóa chim', 'bà hoá chim'],
+  'su-tich-ho-guom': ['hồ gươm', 'sự tích hồ gươm', 'hồ hoàn kiếm', 'rùa vàng', 'trả gươm'],
+  'su-tu-va-chuot': ['sư tử và chuột', 'sư tử', 'chuột nhắt', 'con chuột'],
+  'toc-vang-ba-chu-gau': ['tóc vàng', 'ba chú gấu', 'cô bé tóc vàng', 'nhà gấu'],
+  'ga-mai-do': ['gà mái đỏ', 'gà mái', 'lúa mì']
 };
 
 const FAIRY_ENTITIES = FAIRY_TALES.map((s) => ({
@@ -199,8 +208,36 @@ const SCENE_ENTITIES = DAILY_STORIES.map((s) => ({
   aliases: [...(SCENE_ALIASES[s.id] || []), s.title]
 }));
 
+const SONG_ALIASES = {
+  'keo-cua-lua-xe': ['kéo cưa', 'kéo cưa lừa xẻ'],
+  'dung-dang-dung-de': ['dung dăng', 'dung dăng dung dẻ'],
+  'nu-na-nu-nong': ['nu na', 'nu na nu nống'],
+  'tap-tam-vong': ['tập tầm vông', 'tay không tay có'],
+  'con-voi-con-voi': ['con vỏi con voi', 'con voi'],
+  'con-ga-cuc-tac': ['cục tác', 'con gà cục tác', 'cục tác lá chanh'],
+  'cai-bong': ['cái bống', 'bống bang'],
+  'meo-treo-cay-cau': ['mèo trèo cây cau', 'trèo cây cau', 'con mèo mà trèo cây cau'],
+  'ba-cong-di-cho': ['bà còng', 'bà còng đi chợ'],
+  'chao-buoi-sang': ['chào buổi sáng'],
+  'rua-tay': ['rửa tay'],
+  'danh-rang': ['bé đánh răng'],
+  'ngon-tay-xinh': ['ngón tay', 'năm ngón tay', 'ngón tay xinh'],
+  'ai-keu-the-nao': ['ai kêu thế nào'],
+  'vi-dau': ['ví dầu', 'ầu ơ', 'ầu ơ ví dầu', 'cầu ván'],
+  'gio-mua-thu': ['gió mùa thu'],
+  'gau-may-di-ngu': ['gấu mây đi ngủ']
+};
+
+const SONG_ENTITIES = SONGS.map((s) => ({
+  id: s.id,
+  item: s,
+  aliases: [...(SONG_ALIASES[s.id] || []), s.title]
+}));
+
 /* ---------- Cụm từ khóa ý định ---------- */
 
+const SONG_WORDS = ['hát', 'bài hát', 'đồng dao', 'hát ru', 'ru bé', 'nghe nhạc', 'bài ca', 'ca hát', 'âm nhạc', 'mở nhạc'];
+const LULLABY_WORDS = ['hát ru', 'ru bé', 'ru ngủ', 'ngủ', 'buồn ngủ'];
 const STORY_WORDS = ['kể', 'truyện', 'chuyện', 'cổ tích', 'sự tích', 'đọc truyện', 'nghe truyện'];
 const BEDTIME_WORDS = ['ngủ', 'buồn ngủ', 'ru ngủ', 'trước khi ngủ', 'giờ ngủ', 'đêm', 'buổi tối'];
 const GAME_WORDS = ['trò chơi', 'chơi trò', 'đố bé', 'đố vui', 'tìm bạn', 'nghe và tìm', 'tìm hình', 'chơi đố'];
@@ -256,7 +293,7 @@ function matchBySound(prepared) {
  * @param {string} text Câu ba mẹ / bé nói hoặc gõ
  * @param {{ rng?: () => number }} [opts]
  * @returns {{
- *   type: 'fairytale'|'fairytale-list'|'cards'|'vocab'|'scene'|'scene-list'|'listen'|'parents'|'home'|'stop'|'greet'|'help'|'thanks'|'say'|'unknown',
+ *   type: 'song'|'song-list'|'fairytale'|'fairytale-list'|'cards'|'vocab'|'scene'|'scene-list'|'listen'|'parents'|'home'|'stop'|'greet'|'help'|'thanks'|'say'|'unknown',
  *   params?: object,
  *   reply: string,
  *   confidence: number
@@ -297,6 +334,54 @@ export function parseIntent(text, { rng = Math.random } = {}) {
   const scene = bestMatch(p, SCENE_ENTITIES);
   const category = bestMatch(p, CATEGORY_ENTITIES);
   const bySound = matchBySound(p);
+
+  // 1b. Bài hát thiếu nhi: gọi tên bài, hoặc "hát / đồng dao / hát ru"
+  const wantsSong = hasAny(p, SONG_WORDS) && !wantsStory;
+  const song = bestMatch(p, SONG_ENTITIES);
+  if (song) {
+    const songBeatsOthers =
+      song.score >= 5 &&
+      (!vocab || song.score > vocab.score) &&
+      (!fairy || song.score > fairy.score) &&
+      (!scene || song.score > scene.score);
+    if (wantsSong || (songBeatsOthers && !wantsStory)) {
+      const sg = song.entity.item;
+      return {
+        type: 'song',
+        params: { songId: sg.id, autoPlay: true },
+        reply: `Mình cùng hát bài "${sg.title}" nhé!`,
+        confidence: 0.85
+      };
+    }
+  }
+  if (wantsSong) {
+    if (hasAny(p, LULLABY_WORDS)) {
+      const sg = pickRandom(SONGS.filter((x) => x.kind === 'hatru'), rng);
+      return {
+        type: 'song',
+        params: { songId: sg.id, autoPlay: true, filter: 'hatru' },
+        reply: `Gấu hát ru "${sg.title}" cho bé nhé!`,
+        confidence: 0.8
+      };
+    }
+    const filter = hasAny(p, ['đồng dao']) ? 'dongdao' : 'all';
+    if (hasAny(p, ['hát một bài', 'hát cho', 'một bài']) || hasAny(p, RANDOM_WORDS)) {
+      const pool = filter === 'all' ? SONGS.filter((x) => x.kind !== 'hatru') : SONGS.filter((x) => x.kind === filter);
+      const sg = pickRandom(pool, rng);
+      return {
+        type: 'song',
+        params: { songId: sg.id, autoPlay: true, filter },
+        reply: `Gấu chọn bài "${sg.title}", mình cùng hát nhé!`,
+        confidence: 0.75
+      };
+    }
+    return {
+      type: 'song-list',
+      params: { filter },
+      reply: filter === 'dongdao' ? 'Đây là các bài đồng dao, bé chọn một bài nhé!' : 'Mình cùng chọn một bài hát thật vui nhé!',
+      confidence: 0.75
+    };
+  }
 
   // 2. Truyện cổ tích được gọi tên (ưu tiên khi cụm tên truyện dài hơn tên con vật/đồ vật)
   if (fairy) {
@@ -424,7 +509,7 @@ export function parseIntent(text, { rng = Math.random } = {}) {
   if (hasAny(p, HELP_WORDS)) {
     return {
       type: 'help',
-      reply: 'Bé có thể nói: "kể chuyện Cây Khế", "con mèo kêu thế nào", hay "chơi trò chơi" nhé!',
+      reply: 'Bé có thể nói: "kể chuyện Cây Khế", "hát bài Nu na nu nống", "con mèo kêu thế nào", hay "chơi trò chơi" nhé!',
       confidence: 0.7
     };
   }
@@ -449,5 +534,7 @@ export const NL_SUGGESTIONS = [
   'Chơi trò chơi',
   'Xem tranh đi công viên',
   'Con mèo kêu thế nào?',
-  'Kể truyện cổ tích thế giới'
+  'Kể truyện cổ tích thế giới',
+  'Hát bài Kéo cưa lừa xẻ',
+  'Hát ru bé ngủ'
 ];

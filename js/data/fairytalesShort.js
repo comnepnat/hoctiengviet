@@ -6,6 +6,48 @@
  */
 
 export const FAIRY_TALES_SHORT = {
+  'coc-kien-troi': [
+    ['Trời nắng chang chang.', 'Ao khô, cây héo rồi.', 'Mưa ơi, mau về!'],
+    ['Cóc rủ các bạn đi.', 'Cua, Ong, Gấu, Cọp, Cáo.', 'Tõm tõm! Cùng đi nào!'],
+    ['Cóc gõ trống thật to.', 'Tùng! Tùng! Tùng!', 'Ông Trời thức dậy rồi.'],
+    ['Cóc thưa Ông Trời.', 'Ông ơi, làm mưa đi ạ!', 'Ông Trời gật đầu.'],
+    ['Mưa rơi tí tách.', 'Rào rào, rào rào!', 'Cây xanh, ao đầy nước.']
+  ],
+  'tich-chu': [
+    ['Bà thương Tích Chu lắm.', 'Bà quạt cho cháu ngủ.', 'Tích Chu thích đi chơi.'],
+    ['Bà ốm, bà khát nước.', 'Tích Chu ơi, nước!', 'Bà hóa thành chim nhỏ.'],
+    ['Chim bà bay đi xa.', 'Tích Chu khóc òa.', 'Bà ơi, cháu xin lỗi!'],
+    ['Tích Chu leo núi cao.', 'Suối chảy róc rách.', 'Tích Chu múc nước cho bà.'],
+    ['Bà ơi, bà uống nước đi!', 'Chim lại hóa thành bà.', 'Hai bà cháu ôm nhau.']
+  ],
+  'su-tich-ho-guom': [
+    ['Bác thả lưới xuống sông.', 'Kéo lên thấy nặng quá!', 'Ồ, lưỡi gươm lấp lánh!'],
+    ['Trên cây đa sáng lấp lánh.', 'Đó là chuôi gươm đẹp.', 'Ghép vào: cạch! Vừa khít!'],
+    ['Ông Lê Lợi cầm gươm thần.', 'Ngựa phi lộc cộc.', 'Quê hương bình yên rồi.'],
+    ['Vua đi thuyền trên hồ.', 'Rùa Vàng nhô lên.', 'Rùa xin trả lại gươm.'],
+    ['Vua trao gươm cho Rùa.', 'Rùa lặn xuống: tõm!', 'Đây là Hồ Gươm.']
+  ],
+  'su-tu-va-chuot': [
+    ['Sư Tử ngủ: khò khò.', 'Chuột nhỏ chạy lích chích.', 'Chuột leo lên mũi Sư Tử.'],
+    ['Hắt xì! Sư Tử thức dậy.', 'Chuột nói: cháu xin lỗi!', 'Sư Tử thả Chuột đi.'],
+    ['Sư Tử mắc vào lưới.', 'Grừ grừ! Giúp tôi với!', 'Chuột nghe thấy rồi.'],
+    ['Chuột gặm dây lưới.', 'Tách, tách, tách!', 'Sư Tử ra ngoài rồi!'],
+    ['Sư Tử nói: cảm ơn Chuột!', 'Hai bạn thành bạn thân.', 'Cùng nhau đi chơi.']
+  ],
+  'toc-vang-ba-chu-gau': [
+    ['Nhà gấu có ba bạn.', 'Bố to, Mẹ vừa, Con nhỏ.', 'Cháo nóng quá: phù phù!'],
+    ['Tóc Vàng vào nhà gấu.', 'Bát to nóng, bát vừa nguội.', 'Bát nhỏ vừa ăn: măm măm!'],
+    ['Tóc Vàng ngồi ghế nhỏ.', 'Rắc! Ghế gãy rồi!', 'Tóc Vàng buồn ngủ quá.'],
+    ['Tóc Vàng ngủ giường nhỏ.', 'Khò khò, khò khò.', 'Ba chú gấu về nhà.'],
+    ['Gấu Con thấy Tóc Vàng.', 'Tóc Vàng nói: xin lỗi ạ!', 'Cả nhà gấu tha lỗi.']
+  ],
+  'ga-mai-do': [
+    ['Gà Mái Đỏ tìm thấy hạt.', 'Ai giúp tôi gieo hạt?', 'Không phải tôi!'],
+    ['Gà tự gieo hạt.', 'Gà tưới nước rào rào.', 'Cây lúa lớn rồi!'],
+    ['Gà gặt lúa.', 'Cối xay quay vù vù.', 'Bột trắng mịn quá!'],
+    ['Gà nướng bánh mì.', 'Thơm quá đi thôi!', 'Ai muốn ăn? Tôi! Tôi!'],
+    ['Các bạn xin lỗi Gà.', 'Lần sau cùng làm nhé!', 'Cùng làm, cùng ăn!']
+  ],
   'cay-khe': [
     ['Người em có một cây khế.', 'Ngày nào em cũng tưới cây.', 'Rào rào! Cây lớn mau nhé!'],
     ['Cây khế ra hoa tím.', 'Quả khế chín vàng ươm.', 'Thơm quá đi thôi!'],
