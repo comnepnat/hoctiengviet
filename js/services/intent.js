@@ -236,7 +236,13 @@ const SONG_ALIASES = {
   'ong-giang': ['ông giẳng', 'ông giẳng ông giăng'],
   'dem-sao': ['đếm sao', 'bé đếm sao', 'ngôi sao'],
   'chuc-ngu-ngon': ['chúc ngủ ngon'],
-  'mua-ru': ['mưa ru']
+  'mua-ru': ['mưa ru'],
+  'ngoi-sao-nho': ['ngôi sao nhỏ', 'sao nhỏ lấp lánh', 'twinkle', 'lấp lánh'],
+  'be-ngu-day-chua': ['bé ngủ dậy chưa', 'frère jacques', 'frere jacques', 'kìa con bướm vàng', 'con bướm vàng'],
+  'cheo-thuyen': ['chèo thuyền', 'chèo chèo chèo', 'row row'],
+  'trang-trai': ['trang trại', 'nông trại', 'old macdonald', 'ê i ê i ô'],
+  'cuu-con': ['cừu con', 'chú cừu', 'mary had a little lamb'],
+  'ru-brahms': ['brahms', 'bé ngủ đi nào', 'à ơi bé ngủ đi nào']
 };
 
 const SONG_ENTITIES = SONGS.map((s) => ({
@@ -302,7 +308,7 @@ function matchBySound(prepared) {
 
 /**
  * @param {string} text Câu ba mẹ / bé nói hoặc gõ
- * @param {{ rng?: () => number }} [opts]
+ * @param {{ rng?: () => number, extraSongs?: object[] }} [opts] extraSongs: bài Ba Mẹ tự thêm
  * @returns {{
  *   type: 'song'|'song-list'|'fairytale'|'fairytale-list'|'cards'|'vocab'|'scene'|'scene-list'|'listen'|'parents'|'home'|'stop'|'greet'|'help'|'thanks'|'say'|'unknown',
  *   params?: object,
@@ -310,7 +316,7 @@ function matchBySound(prepared) {
  *   confidence: number
  * }}
  */
-export function parseIntent(text, { rng = Math.random } = {}) {
+export function parseIntent(text, { rng = Math.random, extraSongs = [] } = {}) {
   const raw = String(text || '').trim();
   if (!raw) {
     return { type: 'help', reply: 'Bé muốn nghe truyện, xem tranh hay chơi trò chơi nào?', confidence: 0 };
@@ -348,7 +354,10 @@ export function parseIntent(text, { rng = Math.random } = {}) {
 
   // 1b. Bài hát thiếu nhi: gọi tên bài, hoặc "hát / đồng dao / hát ru"
   const wantsSong = hasAny(p, SONG_WORDS) && !wantsStory;
-  const song = bestMatch(p, SONG_ENTITIES);
+  const customEntities = (Array.isArray(extraSongs) ? extraSongs : [])
+    .filter((x) => x && x.id && x.title)
+    .map((x) => ({ id: x.id, item: x, aliases: [x.title] }));
+  const song = bestMatch(p, [...customEntities, ...SONG_ENTITIES]);
   if (song) {
     const songBeatsOthers =
       song.score >= 5 &&

@@ -61,6 +61,8 @@ const cases = [
   ['hát bài công cha như núi thái sơn', 'song', (p) => p.songId === 'cong-cha'],
   ['ru em em ngủ cho muồi', 'song', (p) => p.songId === 'ru-em-cho-muoi'],
   ['hát ru gió đưa gió đẩy', 'song', (p) => p.songId === 'gio-dua-gio-day'],
+  ['hát bài ngôi sao nhỏ', 'song', (p) => p.songId === 'ngoi-sao-nho'],
+  ['hát bài trang trại', 'song', (p) => p.songId === 'trang-trai'],
   ['asdfgh', 'unknown'],
   ['', 'help']
 ];
@@ -75,3 +77,11 @@ for (const [text, type, check] of cases) {
     if (check) assert.ok(check(r.params || {}, FAIRY_TALES), `params ${JSON.stringify(r.params)}`);
   });
 }
+
+test('bài Ba Mẹ tự thêm được gọi bằng tên', () => {
+  const extraSongs = [{ id: 'custom-abc', title: 'Một con vịt', kind: 'custom', lyrics: ['câu một'] }];
+  const r = parseIntent('hát bài một con vịt', { rng, extraSongs });
+  assert.equal(r.type, 'song');
+  assert.equal(r.params.songId, 'custom-abc');
+  assert.equal(parseIntent('hát bài một con vịt', { rng }).params?.songId === 'custom-abc', false);
+});

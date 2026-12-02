@@ -11,8 +11,10 @@
 
 export const SONG_FILTERS = [
   { id: 'all', label: 'Tất cả', icon: '🎵' },
+  { id: 'custom', label: 'Bài của Ba Mẹ', icon: '💛' },
   { id: 'dongdao', label: 'Đồng dao', icon: '👐' },
   { id: 'gaumay', label: 'Bài hát Gấu Mây', icon: '🐻' },
+  { id: 'thegioi', label: 'Giai điệu thế giới', icon: '🌍' },
   { id: 'hatru', label: 'Hát ru', icon: '🌙' }
 ];
 
@@ -474,12 +476,167 @@ export const SONGS = [
       'À ơi, à ơi'
     ],
     tip: 'Bài hát ru lời mới của Gấu Mây. Gõ nhẹ đầu ngón tay lên chăn như tiếng mưa "tí tách".'
+  },
+  /* ---------- GIAI ĐIỆU THẾ GIỚI (giai điệu cổ, lời Việt mới của Gấu Mây) ---------- */
+  {
+    id: 'ngoi-sao-nho',
+    title: 'Ngôi sao nhỏ lấp lánh',
+    kind: 'thegioi',
+    emoji: '✨',
+    tempo: 96,
+    credit: 'Giai điệu "Twinkle Twinkle Little Star" (dân ca Pháp) · Lời Việt: Gấu Mây',
+    lyrics: [
+      'Ngôi sao nhỏ lấp la lấp lánh',
+      'Bé ngước nhìn sao trên trời xanh',
+      'Như viên kim cương sáng long lanh',
+      'Treo cao giữa đêm thật yên lành',
+      'Ngôi sao nhỏ lấp la lấp lánh',
+      'Ru bé ngủ ngon giấc êm đềm'
+    ],
+    melody: [
+      'C4 C4 G4 G4 A4 A4 G4:2',
+      'F4 F4 E4 E4 D4 D4 C4:2',
+      'G4 G4 F4 F4 E4 E4 D4:2',
+      'G4 G4 F4 F4 E4 E4 D4:2',
+      'C4 C4 G4 G4 A4 A4 G4:2',
+      'F4 F4 E4 E4 D4 D4 C4:2'
+    ],
+    tip: 'Xòe hai bàn tay nháy nháy như ngôi sao. Giai điệu này bé sẽ gặp lại khi học bài ABC tiếng Anh.'
+  },
+  {
+    id: 'be-ngu-day-chua',
+    title: 'Bé ngủ dậy chưa?',
+    kind: 'thegioi',
+    emoji: '🔔',
+    tempo: 108,
+    credit: 'Giai điệu "Frère Jacques" (dân ca Pháp) · Lời Việt: Gấu Mây',
+    lyrics: [
+      'Bé ngủ dậy chưa?',
+      'Bé ngủ dậy chưa?',
+      'Sáng rồi nè',
+      'Sáng rồi nè',
+      'Ông mặt trời đã thức giấc',
+      'Chim non hót vang líu lo',
+      'Tinh tang tình',
+      'Tinh tang tình'
+    ],
+    melody: [
+      'C4 D4 E4 C4:2',
+      'C4 D4 E4 C4:2',
+      'E4 F4 G4:2',
+      'E4 F4 G4:2',
+      'G4:0.5 A4:0.5 G4:0.5 F4:0.5 E4 C4:2',
+      'G4:0.5 A4:0.5 G4:0.5 F4:0.5 E4 C4:2',
+      'C4 G3 C4:2',
+      'C4 G3 C4:2'
+    ],
+    tip: 'Hát được kiểu "đuổi nhau": ba hát trước, mẹ bắt đầu khi ba hát tới câu thứ ba. Đến "tinh tang tình" thì lắc lư như chuông.'
+  },
+  {
+    id: 'cheo-thuyen',
+    title: 'Chèo chèo chèo thuyền',
+    kind: 'thegioi',
+    emoji: '🚣',
+    tempo: 96,
+    credit: 'Giai điệu "Row, Row, Row Your Boat" (Mỹ, thế kỷ 19) · Lời Việt: Gấu Mây',
+    lyrics: ['Chèo chèo chèo thuyền đi', 'Nhẹ nhàng trên dòng sông', 'Lắc lư lắc lư lắc lư lắc lư lắc lư lắc lư', 'Thuyền về đến bến rồi'],
+    melody: [
+      'C4 C4 C4:0.75 D4:0.25 E4:2',
+      'E4:0.75 D4:0.25 E4:0.75 F4:0.25 G4:2',
+      'C5:0.34 C5:0.33 C5:0.33 G4:0.34 G4:0.33 G4:0.33 E4:0.34 E4:0.33 E4:0.33 C4:0.34 C4:0.33 C4:0.33',
+      'G4:0.75 F4:0.25 E4:0.75 D4:0.25 C4:2'
+    ],
+    tip: 'Ngồi đối diện, nắm tay bé kéo qua kéo lại như chèo thuyền; đến "lắc lư" thì cùng nghiêng người sang hai bên.'
+  },
+  {
+    id: 'trang-trai',
+    title: 'Trang trại vui vẻ',
+    kind: 'thegioi',
+    emoji: '🐄',
+    tempo: 112,
+    credit: 'Giai điệu "Old MacDonald Had a Farm" (dân ca Mỹ) · Lời Việt: Gấu Mây',
+    lyrics: [
+      'Ông có một trang trại xinh xinh',
+      'Ê i ê i ô',
+      'Và trong trại có một chú bò con',
+      'Ê i ê i ô',
+      'Ụm bò đây, ụm bò đó',
+      'Ụm bò ụm bò khắp nơi ụm bò',
+      'Ông có một trang trại xinh xinh',
+      'Ê i ê i ô',
+      'Và trong trại có một chú vịt con',
+      'Ê i ê i ô',
+      'Cạp cạp đây, cạp cạp đó',
+      'Cạp cạp cạp cạp khắp nơi cạp cạp',
+      'Ông có một trang trại xinh xinh',
+      'Ê i ê i ô'
+    ],
+    melody: [
+      'C4 C4 C4 G3 A3 A3 G3:2',
+      'E4 E4 D4 D4 C4:2',
+      'G3 C4 C4 C4 G3 A3 A3 G3:2',
+      'E4 E4 D4 D4 C4:2',
+      'G3:0.5 G3:0.5 C4 G3:0.5 G3:0.5 C4:2',
+      'C4:0.5 C4:0.5 C4 C4:0.5 C4:0.5 C4 C4 C4:2',
+      'C4 C4 C4 G3 A3 A3 G3:2',
+      'E4 E4 D4 D4 C4:2',
+      'G3 C4 C4 C4 G3 A3 A3 G3:2',
+      'E4 E4 D4 D4 C4:2',
+      'G3:0.5 G3:0.5 C4 G3:0.5 G3:0.5 C4:2',
+      'C4:0.5 C4:0.5 C4 C4:0.5 C4:0.5 C4 C4 C4:2',
+      'C4 C4 C4 G3 A3 A3 G3:2',
+      'E4 E4 D4 D4 C4:2'
+    ],
+    tip: 'Dừng trước tiếng kêu ("Và trong trại có một chú…") để bé đoán con vật. Có thể tự thêm gà "ò ó o", heo "ụt ịt".'
+  },
+  {
+    id: 'cuu-con',
+    title: 'Bé có chú cừu con',
+    kind: 'thegioi',
+    emoji: '🐑',
+    tempo: 104,
+    credit: 'Giai điệu "Mary Had a Little Lamb" (Mỹ, thế kỷ 19) · Lời Việt: Gấu Mây',
+    lyrics: ['Bé nhà mình có chú cừu con', 'Cừu con xinh', 'Lông trắng tinh', 'Bé đi đâu là cừu cũng đi theo', 'Be be be be be'],
+    melody: ['E4 D4 C4 D4 E4 E4 E4:2', 'D4 D4 D4:2', 'E4 G4 G4:2', 'E4 D4 C4 D4 E4 E4 E4 E4', 'D4 D4 E4 D4 C4:3'],
+    tip: 'Cầm thú bông đi theo bé quanh nhà trong lúc hát. Mời bé kêu "be be" ở câu cuối.'
+  },
+  {
+    id: 'ru-brahms',
+    title: 'À ơi bé ngủ đi nào',
+    kind: 'hatru',
+    emoji: '🎼',
+    tempo: 76,
+    bedtime: true,
+    credit: 'Giai điệu "Bài hát ru" của J. Brahms (Đức, 1868) · Lời Việt: Gấu Mây',
+    lyrics: [
+      'À ơi bé ngủ đi nào',
+      'Ánh trăng vàng đang ru bé ngủ',
+      'Gió mát hát khẽ bên hiên nhà',
+      'Mẹ luôn ở đây ngay bên con',
+      'Ngủ ngoan nhé bé yêu ơi',
+      'Sao lấp lánh trên trời xanh thẳm',
+      'Mai thức dậy mình cùng vui chơi',
+      'Mẹ thương con mẹ thương con nhiều'
+    ],
+    melody: [
+      'E4 E4 G4:2 E4 E4 G4:2',
+      'E4 G4 C5 B4:2 A4 A4 G4:2',
+      'D4 E4 F4 D4:2 D4 E4 F4:2',
+      'D4 F4 B4 A4 G4 B4 C5:3',
+      'E4 E4 G4:2 E4 E4 G4:2',
+      'E4 G4 C5 B4:2 A4 A4 G4:2',
+      'D4 E4 F4 D4:2 D4 E4 F4:2',
+      'D4 F4 B4 A4 G4 B4 C5:3'
+    ],
+    tip: 'Giai điệu ru nổi tiếng nhất thế giới. Bật "Lặp lại", giảm đèn và đung đưa bé thật chậm.'
   }
 ];
 
 export const SONG_KIND_LABELS = {
   dongdao: 'Đồng dao',
   gaumay: 'Bài hát Gấu Mây',
+  thegioi: 'Giai điệu thế giới',
+  custom: 'Bài Ba Mẹ tự thêm',
   hatru: 'Hát ru'
 };
 
@@ -487,13 +644,19 @@ export const SONG_KIND_LABELS = {
 
 // Âm giai ngũ cung Đô (C D E G A) — luôn êm tai, không có nốt nghịch
 const NOTE_FREQ = {
+  G3: 196.0,
+  A3: 220.0,
   C4: 261.63,
   D4: 293.66,
   E4: 329.63,
+  F4: 349.23,
   G4: 392.0,
   A4: 440.0,
+  B4: 493.88,
   C5: 523.25
 };
+
+export const KNOWN_NOTES = Object.keys(NOTE_FREQ);
 
 /** Nhận biết thanh điệu của một tiếng: ngang, huyen, sac, hoi, nga, nang */
 export function detectTone(syllable) {
@@ -529,6 +692,54 @@ export function melodyForLine(line) {
   });
 }
 
-export function getSongById(id) {
-  return SONGS.find((s) => s.id === id) || null;
+/**
+ * Giai điệu của câu thứ li trong bài: bài có giai điệu gốc (melody) thì dùng đúng nốt gốc,
+ * còn lại tạo theo dấu thanh.
+ */
+export function melodyForSongLine(song, li) {
+  const auto = melodyForLine(song.lyrics[li]);
+  if (!song.melody || !song.melody[li]) return auto;
+  const tokens = song.melody[li].trim().split(/\s+/);
+  return auto.map((syl, i) => {
+    const [note, beats] = (tokens[i] || 'C4').split(':');
+    return { text: syl.text, note, freq: NOTE_FREQ[note] || NOTE_FREQ.C4, beats: beats ? Number(beats) : 1 };
+  });
+}
+
+export function getSongById(id, customSongs = []) {
+  return customSongs.find((s) => s.id === id) || SONGS.find((s) => s.id === id) || null;
+}
+
+/* ---------- Bài Ba Mẹ tự thêm (lưu trên máy) ---------- */
+
+export const CUSTOM_SONG_LIMITS = { title: 60, lines: 40, lineLength: 80 };
+
+/**
+ * Chuẩn hóa bài Ba Mẹ nhập: mỗi dòng một câu, bỏ dòng trống.
+ * @returns {{ song?: object, error?: string }}
+ */
+export function buildCustomSong({ id, title, lyricsText, mood = 'vui' }) {
+  const cleanTitle = String(title || '').replace(/\s+/g, ' ').trim().slice(0, CUSTOM_SONG_LIMITS.title);
+  const lyrics = String(lyricsText || '')
+    .split(/\r?\n/)
+    .map((l) => l.replace(/\s+/g, ' ').trim().slice(0, CUSTOM_SONG_LIMITS.lineLength))
+    .filter((l) => /\p{L}/u.test(l))
+    .slice(0, CUSTOM_SONG_LIMITS.lines);
+  if (!cleanTitle) return { error: 'Ba Mẹ nhập tên bài hát nhé.' };
+  if (!lyrics.length) return { error: 'Ba Mẹ nhập lời bài hát, mỗi câu một dòng nhé.' };
+  const isLullaby = mood === 'ru';
+  return {
+    song: {
+      id: id || `custom-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+      title: cleanTitle,
+      kind: 'custom',
+      mood: isLullaby ? 'ru' : 'vui',
+      emoji: isLullaby ? '🌙' : '💛',
+      tempo: isLullaby ? 68 : 104,
+      bedtime: isLullaby,
+      credit: 'Bài Ba Mẹ tự thêm · chỉ lưu trên máy này',
+      lyrics,
+      tip: 'Hộp nhạc chơi giai điệu tự tạo theo dấu thanh, có thể khác giai điệu thật của bài. Ba Mẹ bấm "Thu giọng hát" để bé nghe đúng bài nhé.'
+    }
+  };
 }
