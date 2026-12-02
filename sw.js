@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bi-bo-v11';
+const CACHE_NAME = 'bi-bo-v12';
 const ASSETS = [
   './',
   './index.html',
@@ -60,9 +60,13 @@ const ASSETS = [
   './assets/images/fairy-ga-mai-do.svg'
 ];
 
+// Tải bản mới thẳng từ máy chủ (bỏ qua bộ đệm HTTP), tránh lưu nhầm file cũ vào bộ nhớ offline
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => cache.addAll(ASSETS.map((url) => new Request(url, { cache: 'reload' }))))
+      .catch(() => {})
   );
   self.skipWaiting();
 });
@@ -76,9 +80,34 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+/**
+ * File của app (cùng tên miền): ưu tiên mạng để luôn có bản mới nhất, lưu lại bản vừa tải;
+ * mất mạng thì dùng bản đã lưu. File bên ngoài (phông chữ): ưu tiên bộ nhớ đã lưu.
+ */
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+
+  if (url.origin !== self.location.origin) {
+    event.respondWith(caches.match(req).then((cached) => cached || fetch(req)));
+    return;
+  }
+
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(req, { cache: 'no-cache' })
+      .then((res) => {
+        if (res && res.ok && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+        }
+        return res;
+      })
+      .catch(() =>
+        caches
+          .match(req, { ignoreSearch: true })
+          .then((cached) => cached || (req.mode === 'navigate' ? caches.match('./index.html') : undefined))
+          .then((res) => res || new Response('', { status: 504, statusText: 'Offline' }))
+      )
   );
 });
