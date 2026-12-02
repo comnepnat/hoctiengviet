@@ -344,3 +344,86 @@ export function playSong({ lines, tempo, lullaby = false, onNote = () => {}, onD
     setTimeout(() => master.disconnect(), 300);
   };
 }
+
+/* ---------- Nhạc nền theo nhịp (cho chế độ Gấu đọc theo nhạc) ---------- */
+
+const GROOVE_CHORDS = ['C', 'Am', 'F', 'G'];
+
+/**
+ * Chạy nhạc nền liên tục theo nhịp: đồng dao có phách tre + bè trầm + hợp âm;
+ * hát ru có hợp âm rải chậm. Vòng hợp âm C – Am – F – G, mỗi hợp âm 4 phách.
+ * @returns {{ msUntilBeat: (multiple?: number) => number, duck: (on: boolean) => void, stop: () => void }}
+ */
+export function startGroove({ tempo, lullaby = false }) {
+  const ctx = getAudioContext();
+  if (!ctx) return { msUntilBeat: () => 0, duck: () => {}, stop: () => {} };
+
+  const master = ctx.createGain();
+  master.gain.value = 0.9;
+  const comp = ctx.createDynamicsCompressor();
+  const dry = ctx.createGain();
+  const wet = ctx.createGain();
+  wet.gain.value = lullaby ? 0.38 : 0.2;
+  const reverb = ctx.createConvolver();
+  reverb.buffer = getReverb(ctx);
+  dry.connect(master);
+  wet.connect(reverb).connect(master);
+  master.connect(comp).connect(ctx.destination);
+  const bus = ctx.createGain();
+  bus.connect(dry);
+  bus.connect(wet);
+
+  const spb = 60 / tempo;
+  const t0 = ctx.currentTime + 0.1;
+  let nextBeat = 0;
+  let stopped = false;
+
+  const scheduleBeat = (b) => {
+    const t = t0 + b * spb;
+    const chord = CHORDS[GROOVE_CHORDS[Math.floor(b / 4) % GROOVE_CHORDS.length]];
+    const inBar = b % 4;
+    if (lullaby) {
+      if (inBar === 0) musicBoxBell(ctx, bus, t, midiFreq(chord.bass), 0.04);
+      musicBoxBell(ctx, bus, t + spb * 0.5, midiFreq(chord.voicing[(inBar + 1) % 3] + 12), 0.025);
+    } else {
+      if (inBar === 0 || inBar === 2) bassNote(ctx, bus, t, midiFreq(chord.bass), spb * 0.9, 0.14);
+      chordStab(ctx, bus, t + spb * 0.5, chord.voicing, spb * 0.3, 0.02);
+      clapper(ctx, bus, t, inBar === 0 ? 0.09 : 0.055, inBar % 2 === 0);
+    }
+  };
+
+  const pump = () => {
+    if (stopped) return;
+    const horizon = ctx.currentTime + 0.6;
+    while (t0 + nextBeat * spb < horizon) scheduleBeat(nextBeat++);
+  };
+  pump();
+  const loop = setInterval(pump, 100);
+
+  return {
+    /** Số ms tới phách kế tiếp chia hết cho `multiple` (vd 2 = đầu nửa ô nhịp) */
+    msUntilBeat(multiple = 1) {
+      const nowBeat = (ctx.currentTime - t0) / spb;
+      let target = Math.ceil(nowBeat + 0.05);
+      while (target % multiple !== 0) target += 1;
+      return Math.max(0, (t0 + target * spb - ctx.currentTime) * 1000);
+    },
+    /** Nhỏ nhạc lại khi Gấu đang đọc */
+    duck(on) {
+      const now = ctx.currentTime;
+      master.gain.cancelScheduledValues(now);
+      master.gain.setValueAtTime(master.gain.value, now);
+      master.gain.linearRampToValueAtTime(on ? 0.35 : 0.9, now + 0.12);
+    },
+    stop() {
+      if (stopped) return;
+      stopped = true;
+      clearInterval(loop);
+      const now = ctx.currentTime;
+      master.gain.cancelScheduledValues(now);
+      master.gain.setValueAtTime(master.gain.value, now);
+      master.gain.linearRampToValueAtTime(0.0001, now + 0.2);
+      setTimeout(() => master.disconnect(), 400);
+    }
+  };
+}

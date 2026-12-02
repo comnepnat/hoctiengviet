@@ -2,7 +2,8 @@
  * Bài hát thiếu nhi View
  * - Thư viện đồng dao, bài hát Gấu Mây và hát ru
  * - "Hát theo nhạc": hộp nhạc chơi giai điệu theo dấu thanh, sáng từng tiếng để bé & Ba Mẹ hát theo
- * - "Gấu đọc lời": giọng đọc từng câu chậm rãi, có tiếng gõ nhịp nhẹ
+ * - "Gấu đọc theo nhạc": giọng đọc (Google Cloud TTS nếu Ba Mẹ đã gắn khóa) đọc từng câu đúng phách, nhạc nền nhỏ lại khi đọc
+ * - Ba Mẹ gắn file bài hát có lời cho từng bài (lưu trên máy)
  * - Ba Mẹ tự thu giọng hát thật cho từng bài (lưu offline trong IndexedDB)
  * - Ba Mẹ tự thêm bài (tên + lời), lưu trên máy, sửa/xóa được
  */
@@ -22,17 +23,24 @@ import {
   deleteParentRecording,
   getCustomSongs,
   getParentRecording,
+  listParentRecordingIds,
   removeCustomSong,
   saveCustomSong,
   saveParentRecording
 } from '../services/storage.js';
-import { playBlob, playNote, playSfx, speakText, stopSpeaking } from '../services/audio.js';
-import { playSong } from '../services/musicBox.js';
+import { playBlob, playSfx, prefetchAiParagraph, speakText, stopSpeaking } from '../services/audio.js';
+import { playSong, startGroove } from '../services/musicBox.js';
 import { startParentRecording, stopActiveListening } from '../services/voice.js';
 
 function songRecordingKey(songId) {
   return `song_${songId}`;
 }
+
+function songFileKey(songId) {
+  return `songfile_${songId}`;
+}
+
+const MAX_SONG_FILE_MB = 40;
 
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -53,11 +61,17 @@ export function renderSongsView(container, { spawnStars, showToast, params = {} 
   let isRecording = false;
   let activeRecorder = null;
   let recordedIds = new Set();
+  let fileIds = new Set();
 
   let stopMusicBox = null;
+  let groove = null;
 
   function stopPlayback() {
     playToken += 1;
+    if (groove) {
+      groove.stop();
+      groove = null;
+    }
     if (stopMusicBox) {
       stopMusicBox();
       stopMusicBox = null;
@@ -76,8 +90,9 @@ export function renderSongsView(container, { spawnStars, showToast, params = {} 
   }
 
   async function refreshRecorded() {
-    const checks = await Promise.all(allSongs().map(async (s) => [s.id, Boolean(await getParentRecording(songRecordingKey(s.id)))]));
-    recordedIds = new Set(checks.filter(([, has]) => has).map(([id]) => id));
+    const keys = new Set(await listParentRecordingIds());
+    recordedIds = new Set(allSongs().filter((s) => keys.has(songRecordingKey(s.id))).map((s) => s.id));
+    fileIds = new Set(allSongs().filter((s) => keys.has(songFileKey(s.id))).map((s) => s.id));
   }
 
   function filteredSongs(filterId = activeFilter) {
@@ -128,7 +143,7 @@ export function renderSongsView(container, { spawnStars, showToast, params = {} 
                 <span class="song-card__title">${escapeHtml(s.title)}</span>
                 <span class="song-card__meta">${SONG_KIND_LABELS[s.kind]} · ${s.lyrics.length} câu${
                   recordedIds.has(s.id) ? ' · 🎙️ Giọng Ba Mẹ' : ''
-                }</span>
+                }${fileIds.has(s.id) ? ' · 🎧 Có file hát' : ''}</span>
               </span>
               <span class="song-card__play" aria-hidden="true">▶</span>
             </button>`
@@ -237,6 +252,7 @@ export function renderSongsView(container, { spawnStars, showToast, params = {} 
     const list = filteredSongs().some((s) => s.id === song.id) ? filteredSongs() : allSongs();
     const idx = list.findIndex((s) => s.id === song.id);
     const hasParent = recordedIds.has(song.id);
+    const hasFile = fileIds.has(song.id);
 
     container.innerHTML = `
       <section class="songs-view song-player song-player--${song.kind}" aria-label="${escapeHtml(song.title)}">
@@ -267,7 +283,8 @@ export function renderSongsView(container, { spawnStars, showToast, params = {} 
 
         <div class="song-controls" role="group" aria-label="Điều khiển bài hát">
           <button id="song-play-music" class="song-btn song-btn--music" type="button">🎵 Hát theo nhạc</button>
-          <button id="song-play-read" class="song-btn song-btn--read" type="button">🗣️ Gấu đọc lời</button>
+          <button id="song-play-read" class="song-btn song-btn--read" type="button">🥁 Gấu đọc theo nhạc</button>
+          ${hasFile ? '<button id="song-play-file" class="song-btn song-btn--file" type="button">🎧 Nghe bài hát</button>' : ''}
           ${hasParent ? '<button id="song-play-parent" class="song-btn song-btn--parent" type="button">💛 Giọng Ba Mẹ</button>' : ''}
           <button id="song-stop" class="song-btn song-btn--stop" type="button" hidden>⏹ Dừng</button>
         </div>
@@ -287,6 +304,14 @@ export function renderSongsView(container, { spawnStars, showToast, params = {} 
             </button>
             ${hasParent && !isRecording ? '<button id="song-rec-del" class="small-action-btn" type="button">🗑 Xóa bản thu</button>' : ''}
           </div>
+          <div class="song-tip__rec">
+            <label class="small-action-btn small-action-btn--file" for="song-file-input">
+              📎 ${hasFile ? 'Đổi file bài hát' : 'Gắn file bài hát (mp3…)'}
+            </label>
+            <input id="song-file-input" class="visually-hidden-input" type="file" accept="audio/*" />
+            ${hasFile ? '<button id="song-file-del" class="small-action-btn" type="button">🗑 Gỡ file</button>' : ''}
+          </div>
+          <p class="song-tip__note">File bài hát có lời (vd bài nhà mình đã tải về) chỉ lưu trên máy này, bé nghe kèm chữ lời bài.</p>
           <p class="song-tip__note">Giọng đọc máy không hát được như người thật — giọng hát của Ba Mẹ luôn là "bản nhạc" bé thích nhất.</p>
           ${
             song.kind === 'custom'
@@ -310,6 +335,40 @@ export function renderSongsView(container, { spawnStars, showToast, params = {} 
     container.querySelector('#song-play-music').addEventListener('click', () => startMusic(song));
     container.querySelector('#song-play-read').addEventListener('click', () => startReading(song));
     container.querySelector('#song-play-parent')?.addEventListener('click', () => startParent(song));
+    container.querySelector('#song-play-file')?.addEventListener('click', () => startFile(song));
+
+    container.querySelector('#song-file-input').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      if (!file.type.startsWith('audio/') && !/\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|webm)$/i.test(file.name)) {
+        if (showToast) showToast('Ba Mẹ chọn file âm thanh (mp3, m4a…) nhé.');
+        return;
+      }
+      if (file.size > MAX_SONG_FILE_MB * 1024 * 1024) {
+        if (showToast) showToast(`File lớn quá (tối đa ${MAX_SONG_FILE_MB} MB).`);
+        return;
+      }
+      try {
+        await saveParentRecording(songFileKey(song.id), file);
+        fileIds.add(song.id);
+        playSfx('celebrate');
+        if (showToast) showToast('Đã gắn file bài hát. Bấm "Nghe bài hát" nhé!');
+      } catch {
+        if (showToast) showToast('Không lưu được file (máy có thể đã hết dung lượng).');
+      }
+      renderPlayer();
+    });
+
+    container.querySelector('#song-file-del')?.addEventListener('click', async () => {
+      if (!window.confirm('Gỡ file bài hát đã gắn cho bài này?')) return;
+      stopPlayback();
+      await deleteParentRecording(songFileKey(song.id));
+      fileIds.delete(song.id);
+      playSfx('tap');
+      if (showToast) showToast('Đã gỡ file bài hát.');
+      renderPlayer();
+    });
     container.querySelector('#song-stop').addEventListener('click', () => {
       playSfx('tap');
       stopPlayback();
@@ -368,11 +427,13 @@ export function renderSongsView(container, { spawnStars, showToast, params = {} 
     });
 
     container.querySelector('#song-delete')?.addEventListener('click', async () => {
-      if (!window.confirm(`Xóa bài "${song.title}" và bản thu giọng hát của bài này?`)) return;
+      if (!window.confirm(`Xóa bài "${song.title}" cùng bản thu và file bài hát đã gắn?`)) return;
       stopRecorder();
       removeCustomSong(song.id);
       await deleteParentRecording(songRecordingKey(song.id));
+      await deleteParentRecording(songFileKey(song.id));
       recordedIds.delete(song.id);
+      fileIds.delete(song.id);
       playSfx('tap');
       if (showToast) showToast('Đã xóa bài hát.');
       activeSongId = null;
@@ -400,6 +461,7 @@ export function renderSongsView(container, { spawnStars, showToast, params = {} 
     container.querySelector('#song-play-music')?.classList.toggle('is-playing', playMode === 'music');
     container.querySelector('#song-play-read')?.classList.toggle('is-playing', playMode === 'read');
     container.querySelector('#song-play-parent')?.classList.toggle('is-playing', playMode === 'parent');
+    container.querySelector('#song-play-file')?.classList.toggle('is-playing', playMode === 'file');
   }
 
   function highlight(lineIdx, sylIdx = null) {
@@ -450,24 +512,48 @@ export function renderSongsView(container, { spawnStars, showToast, params = {} 
     });
   }
 
-  /* Giọng đọc từng câu, gõ nhịp nhẹ giữa các câu */
+  /* Gấu đọc từng câu đúng phách trên nền nhạc (nhạc nhỏ lại khi đọc) */
   async function startReading(song) {
     stopPlayback();
     playMode = 'read';
     const token = playToken;
     updateControls();
     const isLullaby = isLullabySong(song);
-    const rate = isLullaby ? 0.8 : 0.86;
+    const rate = isLullaby ? 0.82 : 0.9;
+    const myGroove = startGroove({ tempo: song.tempo, lullaby: isLullaby });
+    groove = myGroove;
+    prefetchAiParagraph(song.lyrics[0]);
 
+    // Dạo đầu 1 ô nhịp (4 phách) rồi mới đọc
+    await wait(myGroove.msUntilBeat(4));
     for (let li = 0; li < song.lyrics.length; li++) {
       if (token !== playToken) return;
+      if (song.lyrics[li + 1]) prefetchAiParagraph(song.lyrics[li + 1]);
       highlight(li);
-      playNote(880, 0.06, { type: 'triangle', volume: 0.06 });
+      myGroove.duck(true);
       await speakText(song.lyrics[li], { rateOverride: rate });
       if (token !== playToken) return;
-      await wait(isLullaby ? 600 : 300);
+      myGroove.duck(false);
+      // Câu sau bắt đầu ở đầu nửa ô nhịp kế tiếp để giữ đúng nhịp phách
+      await wait(myGroove.msUntilBeat(2));
     }
+    if (token !== playToken) return;
+    await wait(myGroove.msUntilBeat(4));
     finishRound(song, token, startReading);
+  }
+
+  /* Phát file bài hát Ba Mẹ đã gắn */
+  async function startFile(song) {
+    stopPlayback();
+    const blob = await getParentRecording(songFileKey(song.id));
+    if (!blob) return;
+    playMode = 'file';
+    const token = playToken;
+    updateControls();
+    container.querySelectorAll('.song-line').forEach((el) => el.classList.add('is-active'));
+    const ok = await playBlob(blob);
+    if (!ok && token === playToken && showToast) showToast('Máy không phát được file này, Ba Mẹ thử file mp3 nhé.');
+    finishRound(song, token, startFile);
   }
 
   /* Phát giọng hát Ba Mẹ đã thu */
@@ -492,6 +578,10 @@ export function renderSongsView(container, { spawnStars, showToast, params = {} 
 
   return () => {
     playToken += 1;
+    if (groove) {
+      groove.stop();
+      groove = null;
+    }
     if (stopMusicBox) {
       stopMusicBox();
       stopMusicBox = null;

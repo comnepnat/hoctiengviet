@@ -516,9 +516,7 @@ export function getLastAiVoiceError() {
 
 export function prefetchAiParagraph(text) {
   const state = loadState();
-  if (!text || !state.voiceProvider || state.voiceProvider === 'browser' || !state.aiApiKey?.trim()) {
-    return;
-  }
+  if (!text || !getAiApiKey(state)) return;
   fetchAiSpeechBlob(text, state).catch(() => {});
 }
 
