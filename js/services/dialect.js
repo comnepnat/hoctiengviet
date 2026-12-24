@@ -53,8 +53,23 @@ const RULES = {
 
 /** "ba" (người cha) ↔ "bố" chỉ đổi trong thẻ từ — trong truyện "ba" thường là số ba */
 const FATHER_RULES = {
-  bac: [rule('ba', 'bố', { notAfter: 'hai|một hai|một, hai|hai,|Góc|góc', notBefore: 'gang|chú|anh|cánh|lần|tuổi|ngày|bước|bạn|con|cái|quả' })],
+  bac: [rule('ba', 'bố', { notAfter: 'hai|một hai|một, hai|hai,|Góc|góc', notBefore: 'gang|chú|anh|cánh|lần|tuổi|ngày|bước|bạn|con|cái|quả|lô' })],
   nam: []
+};
+
+/** Chỉ áp dụng cho thẻ từ — trong truyện "tất", "ô" hay nằm trong từ khác ("tất cả", "ô tô") */
+const VOCAB_RULES = {
+  bac: [],
+  nam: [
+    rule('đi tất', 'mang vớ'),
+    rule('đi giày', 'mang giày'),
+    rule('đi dép', 'mang dép'),
+    rule('tất', 'vớ', { notBefore: 'cả|nhiên|bật' }),
+    rule('mũ', 'nón'),
+    rule('thìa', 'muỗng'),
+    rule('cái ô(?![\\s.]+tô)', 'cây dù'),
+    rule('ô(?![\\s.]+tô)', 'dù')
+  ]
 };
 
 function matchCase(source, replacement) {
@@ -64,15 +79,15 @@ function matchCase(source, replacement) {
   return replacement;
 }
 
-export function localizeText(text, dialect, { father = false } = {}) {
+export function localizeText(text, dialect, { father = false, vocab = false } = {}) {
   if (typeof text !== 'string' || !RULES[dialect]) return text;
-  const rules = father ? [...FATHER_RULES[dialect], ...RULES[dialect]] : RULES[dialect];
+  const rules = [...(father ? FATHER_RULES[dialect] : []), ...(vocab ? VOCAB_RULES[dialect] : []), ...RULES[dialect]];
   return rules.reduce((acc, r) => acc.replace(r.re, (m) => matchCase(m, r.to)), text);
 }
 
 // Những trường KHÔNG phải lời nói (mã, màu, ảnh…) và tên truyện (giữ ổn định cho tìm kiếm)
 const SKIP_KEYS = new Set([
-  'id', 'category', 'tint', 'sfx', 'emoji', 'image', 'icon', 'themeColor', 'accentColor',
+  'id', 'category', 'tint', 'sfx', 'emoji', 'swatch', 'minStage', 'image', 'icon', 'themeColor', 'accentColor',
   'origin', 'originLabel', 'title', 'shortTitle', 'moralTag', 'x', 'y'
 ]);
 
@@ -112,7 +127,10 @@ export function applyDialect(dialect = 'goc') {
   transformDeep(FAIRY_TALES, originals.fairy, 'goc');
   transformDeep(FAIRY_TALES_SHORT, originals.short, 'goc');
   if (d !== 'goc') {
-    transformDeep(VOCABULARY, originals.vocab, d, { father: true });
+    // Ở chủ đề Số đếm, "ba" là số 3 nên không đổi thành "bố"
+    VOCABULARY.forEach((item, i) => {
+      transformDeep(item, originals.vocab[i], d, { father: item.category !== 'numbers', vocab: true });
+    });
     transformDeep(DAILY_STORIES, originals.stories, d);
     transformDeep(FAIRY_TALES, originals.fairy, d);
     transformDeep(FAIRY_TALES_SHORT, originals.short, d);

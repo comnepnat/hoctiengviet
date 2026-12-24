@@ -28,7 +28,7 @@ const CORE_FAIRY_TALES = [
     readMinutes: 6,
     moralTag: '💛 Thật thà & chia sẻ',
     hook: 'Cây khế chín vàng, chim Phượng Hoàng vỗ cánh vù vù và chiếc túi ba gang diệu kỳ.',
-    image: './assets/images/fairy-cay-khe.jpg',
+    image: './assets/images/fairy-cay-khe.webp',
     themeColor: '#FDF4DE',
     accentColor: '#C58A21',
     pages: [
@@ -174,7 +174,7 @@ const CORE_FAIRY_TALES = [
     readMinutes: 6,
     moralTag: '🌙 Lòng nhân ái & êm dịu',
     hook: 'Cây đa thần tỏa hương mát dịu và chuyến bay kỳ diệu lên vầng trăng tròn tỏa sáng.',
-    image: './assets/images/fairy-chu-cuoi.jpg',
+    image: './assets/images/fairy-chu-cuoi.webp',
     themeColor: '#E9F3FA',
     accentColor: '#4981AA',
     pages: [
@@ -303,7 +303,7 @@ const CORE_FAIRY_TALES = [
     readMinutes: 5,
     moralTag: '🐢 Kiên trì & khiêm tốn',
     hook: 'Bạn Thỏ nhảy nhanh thoăn thoắt, bạn Rùa bước từng bước đều đặn — ai sẽ chạm đích trước đây?',
-    image: './assets/images/fairy-tho-rua.jpg',
+    image: './assets/images/fairy-tho-rua.webp',
     themeColor: '#EAF4EC',
     accentColor: '#4E7D5A',
     pages: [
@@ -432,7 +432,7 @@ const CORE_FAIRY_TALES = [
     readMinutes: 5,
     moralTag: '🤝 Đoàn kết cùng nhau',
     hook: 'Củ cải to ơi là to! Ông, Bà, Cháu gái, Cún, Mèo và Chuột nhắt cùng hợp sức nhổ nào!',
-    image: './assets/images/fairy-cu-cai.jpg',
+    image: './assets/images/fairy-cu-cai.webp',
     themeColor: '#FBECE6',
     accentColor: '#C86247',
     pages: [
@@ -561,7 +561,7 @@ const CORE_FAIRY_TALES = [
     readMinutes: 6,
     moralTag: '🌸 Dịu dàng & chăm chỉ',
     hook: 'Bài gọi cá Bống bống bang bang bên giếng trong, phép màu của ông Bụt và hương quả thị thơm.',
-    image: './assets/images/fairy-tam-cam.jpg',
+    image: './assets/images/fairy-tam-cam.webp',
     themeColor: '#F5EDF4',
     accentColor: '#8B5D85',
     pages: [
@@ -690,7 +690,7 @@ const CORE_FAIRY_TALES = [
     readMinutes: 6,
     moralTag: '🧱 Chăm chỉ & vững vàng',
     hook: 'Nhà rơm vàng, nhà gỗ thơm và ngôi nhà gạch đỏ vững chãi chống lại cơn gió phù phù!',
-    image: './assets/images/fairy-ba-chu-heo.jpg',
+    image: './assets/images/fairy-ba-chu-heo.webp',
     themeColor: '#FBECE6',
     accentColor: '#E07A5F',
     pages: [

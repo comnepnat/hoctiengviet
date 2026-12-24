@@ -2,21 +2,15 @@
  * Listen & Find View — Trò chơi "Nghe & Tìm" không áp lực, không báo sai
  * - 18–24 tháng: 2 hình lớn
  * - 24–36 tháng: 3 hình lớn
+ * - Ưu tiên hỏi từ bé chưa nói được và từ hay nhầm (xem services/practice.js)
  * - Sau khi tìm đúng, mời bé nhắc lại từ để kết hợp hiểu ngôn ngữ + phát âm!
  */
 
 import { QUIZ_VOCABULARY, getStageMeta } from '../data/curriculum.js';
 import { getIllustration } from '../illustrations/art.js';
-import { loadState } from '../services/storage.js';
-import { playSfx, speakText, stopSpeaking } from '../services/audio.js';
-
-function pickRoundItems(count, lastTargetId) {
-  const pool = [...QUIZ_VOCABULARY].sort(() => Math.random() - 0.5);
-  let target = pool.find((item) => item.id !== lastTargetId) || pool[0];
-  const distractors = pool.filter((item) => item.id !== target.id).slice(0, count - 1);
-  const choices = [target, ...distractors].sort(() => Math.random() - 0.5);
-  return { target, choices };
-}
+import { loadState, saveWordStat } from '../services/storage.js';
+import { playSfx, scheduleSpeech, speakText, stopSpeaking } from '../services/audio.js';
+import { nextWordStat, pickRound } from '../services/practice.js';
 
 export function renderListenGameView(container, { spawnStars }) {
   let lastTargetId = null;
@@ -26,9 +20,15 @@ export function renderListenGameView(container, { spawnStars }) {
     stopSpeaking();
     const state = loadState();
     const stage = getStageMeta(state.ageStage);
-    const { target, choices } = pickRoundItems(stage.quizChoices, lastTargetId);
+    const { target, choices } = pickRound({
+      vocabulary: QUIZ_VOCABULARY,
+      count: stage.quizChoices,
+      state,
+      lastTargetId
+    });
     lastTargetId = target.id;
     let solved = false;
+    let missed = false;
 
     const promptText = target.quizPrompt[state.ageStage] || target.quizPrompt['18-24'];
 
@@ -82,7 +82,7 @@ export function renderListenGameView(container, { spawnStars }) {
 
     const speakPrompt = () => {
       playSfx(target.sfx);
-      setTimeout(() => speakText(promptText), 320);
+      scheduleSpeech(320, () => speakText(promptText));
     };
 
     speakPrompt();
@@ -101,6 +101,7 @@ export function renderListenGameView(container, { spawnStars }) {
         if (chosenId === target.id) {
           solved = true;
           score += 1;
+          saveWordStat(target.id, nextWordStat(loadState().wordStats[target.id], !missed));
           card.classList.add('is-correct');
           playSfx('celebrate');
           spawnStars(e.clientX || window.innerWidth / 2, e.clientY || 260, 10);
@@ -110,6 +111,7 @@ export function renderListenGameView(container, { spawnStars }) {
           celebrationBar.classList.remove('hidden');
           speakText(praise);
         } else {
+          missed = true;
           // Không báo sai gắt — hướng dẫn dịu dàng, tự nhiên
           card.classList.remove('is-gentle-nudge');
           void card.offsetWidth;

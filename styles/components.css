@@ -81,11 +81,23 @@
   max-width: 48ch;
 }
 
-.hero-welcome__chips {
+.stage-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.stage-picker__label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.stage-picker__chips {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 4px;
 }
 
 .quick-stage-btn {
@@ -105,7 +117,7 @@
   border-color: rgba(103, 154, 116, 0.35);
 }
 
-/* Primary 4 Toddler Activity Doors (Balanced 2x2 Grid) */
+/* Toddler Activity Doors (2 cột) */
 .activity-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -2192,6 +2204,35 @@
   color: var(--accent-sage-dark);
 }
 
+.diary-chip__day {
+  font-size: 0.78rem;
+  font-weight: 700;
+  opacity: 0.75;
+}
+
+.diary-timeline,
+.backup-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  font-size: 0.94rem;
+}
+
+.diary-timeline li {
+  display: grid;
+  gap: 2px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-paper);
+  color: var(--ink-secondary);
+}
+
+.diary-timeline strong {
+  color: var(--ink-primary);
+}
+
 .tips-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -2224,7 +2265,7 @@
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 80;
+  z-index: 100; /* trên màn hình Bạn Gấu buồn ngủ, để Ba Mẹ mở khóa chơi thêm */
   background: rgba(62, 47, 38, 0.48);
   backdrop-filter: blur(4px);
   display: grid;
@@ -2406,8 +2447,58 @@
 
 /* ---------- RESPONSIVE BREAKPOINTS ---------- */
 @media (max-width: 760px) {
+  /* Trang chủ gọn: 5 cửa hoạt động nằm trọn trong màn hình đầu, hình to cho bé tự chạm */
+  .home-view {
+    gap: var(--space-4);
+  }
+
   .activity-grid {
-    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+
+  .activity-door {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-2);
+  }
+
+  .activity-door__icon {
+    width: 76px;
+    height: 76px;
+    border-radius: 24px;
+  }
+
+  .activity-door__icon svg {
+    width: 46px;
+    height: 46px;
+  }
+
+  .activity-door__title {
+    font-size: 1.12rem;
+  }
+
+  .activity-door__desc,
+  .activity-door__cta,
+  .activity-door__pill {
+    display: none;
+  }
+
+  .activity-door--songs {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    gap: var(--space-4);
+    padding: var(--space-3);
+  }
+
+  .activity-door--songs .activity-door__icon {
+    width: 64px;
+    height: 64px;
+  }
+
+  .quick-stage-btn__more {
+    display: none;
   }
 
   .story-picker-grid,
@@ -2416,15 +2507,28 @@
   }
 
   .hero-welcome {
-    grid-template-columns: 96px 1fr;
-    padding: var(--space-4);
-    gap: var(--space-4);
+    grid-template-columns: 76px 1fr;
+    padding: var(--space-3);
+    gap: var(--space-3);
   }
 
   .hero-welcome__avatar-btn {
-    width: 96px;
-    height: 96px;
-    border-radius: 22px;
+    width: 76px;
+    height: 76px;
+    border-radius: 20px;
+  }
+
+  .hero-welcome__content {
+    gap: 2px;
+  }
+
+  .hero-welcome__title {
+    font-size: 1.25rem;
+  }
+
+  .hero-welcome__subtitle {
+    font-size: 0.9rem;
+    line-height: 1.4;
   }
 
   .focus-actions {
@@ -2464,26 +2568,6 @@
 }
 
 @media (max-width: 560px) {
-  .hero-welcome {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    text-align: center;
-    gap: var(--space-3);
-  }
-
-  .hero-welcome__content {
-    align-items: center;
-  }
-
-  .hero-welcome__chips {
-    justify-content: center;
-  }
-
-  .hero-welcome__avatar-btn {
-    width: 112px;
-    height: 112px;
-  }
-
   .daily-tip-strip {
     flex-direction: column;
     align-items: flex-start;
@@ -2728,7 +2812,8 @@
   color: var(--accent-sky-dark);
 }
 
-.cloud-tts-guide ol {
+.cloud-tts-guide ol,
+.cloud-tts-guide ul {
   margin: var(--space-2) 0 0;
   padding-left: 1.3em;
   color: var(--ink-secondary);

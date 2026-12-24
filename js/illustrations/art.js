@@ -4,6 +4,7 @@
  */
 
 import { EXTRA_VOCABULARY } from '../data/vocabExtra.js';
+import { MORE_VOCABULARY } from '../data/vocabMore.js';
 
 const SVG_WRAP = (inner) =>
   `<svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
@@ -447,8 +448,91 @@ export const ART_MAP = {
     <circle cx="64" cy="66" r="5" fill="#E07A5F"/>
     <circle cx="96" cy="58" r="5" fill="#E07A5F"/>
     <circle cx="84" cy="82" r="5" fill="#F8CA4D"/>
+  `),
+
+  // 31. DÉP
+  dep: SVG_WRAP(`
+    <g transform="rotate(-8 52 84)">
+      <rect x="30" y="30" width="44" height="106" rx="22" fill="#7FB5D6"/>
+      <rect x="36" y="37" width="32" height="92" rx="16" fill="#A9D0E6"/>
+      <path d="M31 76 C38 54 66 54 73 76" stroke="#E07A5F" stroke-width="12" stroke-linecap="round"/>
+    </g>
+    <g transform="rotate(8 108 84)">
+      <rect x="86" y="30" width="44" height="106" rx="22" fill="#7FB5D6"/>
+      <rect x="92" y="37" width="32" height="92" rx="16" fill="#A9D0E6"/>
+      <path d="M87 76 C94 54 122 54 129 76" stroke="#E07A5F" stroke-width="12" stroke-linecap="round"/>
+    </g>
+  `),
+
+  // 32. GHẾ
+  ghe: SVG_WRAP(`
+    <path d="M52 100 L46 142 M108 100 L114 142" stroke="#9E7353" stroke-width="10" stroke-linecap="round"/>
+    <path d="M62 100 V130 M98 100 V130" stroke="#7F5A3F" stroke-width="8" stroke-linecap="round"/>
+    <rect x="46" y="20" width="68" height="66" rx="16" fill="#D9A06E"/>
+    <rect x="57" y="31" width="46" height="44" rx="10" fill="#F2C89C"/>
+    <circle cx="72" cy="50" r="3.8" fill="#3E2F26"/>
+    <circle cx="88" cy="50" r="3.8" fill="#3E2F26"/>
+    <path d="M74 60 Q80 66 86 60" stroke="#3E2F26" stroke-width="2.6" stroke-linecap="round"/>
+    <rect x="38" y="84" width="84" height="20" rx="10" fill="#C58B5B"/>
+  `),
+
+  // 33. BÁT
+  bat: SVG_WRAP(`
+    <ellipse cx="80" cy="134" rx="30" ry="6" fill="#3E2F26" opacity="0.08"/>
+    <path d="M24 66 H136 C136 102 112 126 80 126 C48 126 24 102 24 66 Z" fill="#7FB5D6"/>
+    <path d="M32 84 C44 92 56 78 68 86 C80 94 92 78 104 86 C114 92 122 86 128 82" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+    <ellipse cx="80" cy="66" rx="56" ry="14" fill="#A9D0E6"/>
+    <ellipse cx="80" cy="67" rx="46" ry="9" fill="#5F97BC"/>
+    <rect x="60" y="122" width="40" height="12" rx="6" fill="#5F97BC"/>
+  `),
+
+  // 34. CỐC
+  coc: SVG_WRAP(`
+    <path d="M108 60 C140 56 140 108 106 104" stroke="#D8664A" stroke-width="11" stroke-linecap="round"/>
+    <path d="M38 40 H114 L108 124 C107 132 102 136 95 136 H57 C50 136 45 132 44 124 Z" fill="#E98A70"/>
+    <ellipse cx="76" cy="40" rx="38" ry="10" fill="#F6B8A6"/>
+    <ellipse cx="76" cy="41" rx="30" ry="6.5" fill="#C9553A"/>
+    <circle cx="65" cy="84" r="4.4" fill="#3E2F26"/>
+    <circle cx="89" cy="84" r="4.4" fill="#3E2F26"/>
+    <path d="M70 95 Q77 102 84 95" stroke="#3E2F26" stroke-width="3" stroke-linecap="round"/>
   `)
 };
+
+/** Màu sắc: một giọt màu lớn, không vẽ thành đồ vật để bé chú ý đúng vào màu */
+function colorArt(swatch) {
+  const isDark = swatch === '#4A4543';
+  const face = isDark ? '#FFFFFF' : '#3E2F26';
+  return SVG_WRAP(`
+    <path d="M80 18 C104 14 128 30 132 56 C146 74 142 104 122 116 C112 138 82 146 62 134 C36 136 18 112 26 88 C16 64 32 38 54 36 C60 26 70 19 80 18 Z" fill="${swatch}" stroke="#3E2F26" stroke-opacity="0.18" stroke-width="4"/>
+    <circle cx="64" cy="74" r="5" fill="${face}"/>
+    <circle cx="96" cy="74" r="5" fill="${face}"/>
+    <path d="M69 90 Q80 101 91 90" stroke="${face}" stroke-width="3.6" stroke-linecap="round"/>
+  `);
+}
+
+const STAR_SPOTS = {
+  1: [[80, 112]],
+  2: [[56, 112], [104, 112]],
+  3: [[40, 112], [80, 112], [120, 112]],
+  4: [[56, 100], [104, 100], [56, 134], [104, 134]],
+  5: [[40, 100], [80, 100], [120, 100], [60, 134], [100, 134]]
+};
+
+/** Số đếm: chữ số to ở trên, đúng bấy nhiêu ngôi sao ở dưới */
+function numberArt(count) {
+  const star = ([cx, cy]) => {
+    const points = Array.from({ length: 10 }, (_, i) => {
+      const r = i % 2 === 0 ? 17 : 8;
+      const a = -Math.PI / 2 + (i * Math.PI) / 5;
+      return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+    }).join(' ');
+    return `<polygon points="${points}" fill="#F6CA54" stroke="#E5AA3E" stroke-width="3" stroke-linejoin="round"/>`;
+  };
+  return SVG_WRAP(`
+    <text x="80" y="66" fill="#4981AA" text-anchor="middle" font-family="'Baloo 2', sans-serif" font-weight="800" font-size="72">${count}</text>
+    ${STAR_SPOTS[count].map(star).join('')}
+  `);
+}
 
 /** Minh họa cho từ hành động & từ giao tiếp: biểu tượng lớn trên nền tròn ấm */
 function emojiArt(emoji, tint) {
@@ -462,10 +546,18 @@ function emojiArt(emoji, tint) {
   `);
 }
 
-const EMOJI_ART = Object.fromEntries(
-  EXTRA_VOCABULARY.map((v) => [v.id, emojiArt(v.emoji, v.category === 'social' ? '#E4E8F7' : '#FDE6CC')])
+const EMOJI_BACKDROP = { social: '#E4E8F7', actions: '#FDE6CC', clothes: '#E6DDF3', home: '#D8E8E5', feelings: '#FBDDDD' };
+
+function artFor(v) {
+  if (v.swatch) return colorArt(v.swatch);
+  if (v.count) return numberArt(v.count);
+  return emojiArt(v.emoji, EMOJI_BACKDROP[v.category]);
+}
+
+const GENERATED_ART = Object.fromEntries(
+  [...EXTRA_VOCABULARY, ...MORE_VOCABULARY].filter((v) => !ART_MAP[v.id]).map((v) => [v.id, artFor(v)])
 );
 
 export function getIllustration(id) {
-  return ART_MAP[id] || EMOJI_ART[id] || ART_MAP.meo;
+  return ART_MAP[id] || GENERATED_ART[id] || ART_MAP.meo;
 }

@@ -63,6 +63,18 @@ const cases = [
   ['hát ru gió đưa gió đẩy', 'song', (p) => p.songId === 'gio-dua-gio-day'],
   ['hát bài ngôi sao nhỏ', 'song', (p) => p.songId === 'ngoi-sao-nho'],
   ['hát bài trang trại', 'song', (p) => p.songId === 'trang-trai'],
+  ['màu đỏ', 'vocab', (p) => p.vocabId === 'maudo'],
+  ['mau xanh la', 'vocab', (p) => p.vocabId === 'mauxanhla'],
+  ['học màu sắc', 'cards', (p) => p.categoryId === 'colors'],
+  ['tập đếm', 'cards', (p) => p.categoryId === 'numbers'],
+  ['cho bé xem quần áo', 'cards', (p) => p.categoryId === 'clothes'],
+  ['đồ trong nhà', 'cards', (p) => p.categoryId === 'home'],
+  ['cảm xúc', 'cards', (p) => p.categoryId === 'feelings'],
+  ['cái gì kêu tích tắc', 'vocab', (p) => p.vocabId === 'dongho'],
+  ['cây dù', 'vocab', (p) => p.vocabId === 'caio'],
+  ['quyển sách', 'vocab', (p) => p.vocabId === 'sach'],
+  ['buồn ngủ', 'vocab', (p) => p.vocabId === 'ngu'],
+  ['ô tô', 'vocab', (p) => p.vocabId === 'oto'],
   ['asdfgh', 'unknown'],
   ['', 'help']
 ];

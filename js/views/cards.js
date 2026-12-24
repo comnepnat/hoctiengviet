@@ -10,6 +10,7 @@ import {
   listParentRecordingIds
 } from '../services/storage.js';
 import { playSfx, speakVocabCard, speakText, stopSpeaking } from '../services/audio.js';
+import { centerActiveTab } from './categoryTabs.js';
 import { startToddlerListening, stopActiveListening } from '../services/voice.js';
 
 const PRAISE_LINES = [
@@ -19,7 +20,7 @@ const PRAISE_LINES = [
   'Yêu quá đi! Giọng bé thật dễ thương!'
 ];
 
-export async function renderCardsView(container, { showToast, spawnStars, params = {} }) {
+export async function renderCardsView(container, { showToast, spawnStars, onPause, params = {} }) {
   const deepLinkItem = params.vocabId ? VOCABULARY.find((v) => v.id === params.vocabId) : null;
   let activeCategory = deepLinkItem
     ? deepLinkItem.category
@@ -29,11 +30,17 @@ export async function renderCardsView(container, { showToast, spawnStars, params
   let focusedItemId = deepLinkItem ? deepLinkItem.id : null;
   let parentVoiceIds = new Set(await listParentRecordingIds());
   let activeListener = null;
+  let openSlowly = Boolean(deepLinkItem && params.slow);
 
   const cleanupListening = () => {
     stopActiveListening();
     activeListener = null;
+    container.querySelector('#voice-studio-box')?.classList.remove('is-listening');
+    container.querySelector('#btn-speak-card')?.classList.remove('is-recording');
+    const label = container.querySelector('#btn-speak-label');
+    if (label) label.textContent = 'Bé nói nhé';
   };
+  onPause?.(cleanupListening);
 
   async function render() {
     cleanupListening();
@@ -101,6 +108,8 @@ export async function renderCardsView(container, { showToast, spawnStars, params
         </div>
       </section>
     `;
+
+    centerActiveTab(container);
 
     container.querySelectorAll('.category-tab').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -223,14 +232,13 @@ export async function renderCardsView(container, { showToast, spawnStars, params
 
     const triggerSpeak = async (slow = false) => {
       cleanupListening();
-      speakBtn.classList.remove('is-recording');
-      speakLabel.textContent = 'Bé nói nhé';
       bounceArt();
       await speakVocabCard(item, { slow, ageStage: loadState().ageStage });
     };
 
-    // Tự động đọc dịu dàng ngay khi mở thẻ
-    triggerSpeak(false);
+    // Tự động đọc dịu dàng ngay khi mở thẻ (Ba Mẹ nhờ "nói chậm" thì đọc chậm lần đầu)
+    triggerSpeak(openSlowly);
+    openSlowly = false;
 
     artBtn.addEventListener('click', () => triggerSpeak(false));
     container.querySelector('#btn-listen-card').addEventListener('click', () => triggerSpeak(false));
@@ -251,7 +259,8 @@ export async function renderCardsView(container, { showToast, spawnStars, params
       feedbackEl.textContent = `Gấu đang lắng nghe bé nói "${item.word}" nè...`;
 
       activeListener = await startToddlerListening({
-        targetWord: `${item.word} ${item.sound}`,
+        targetWord: item.word,
+        targetSound: item.noise === false ? '' : item.sound,
         echoEnabled: currentState.echoEnabled,
         durationMs: 3400,
         onLevel: (level) => {
@@ -260,7 +269,7 @@ export async function renderCardsView(container, { showToast, spawnStars, params
             bar.style.transform = `scaleY(${wave.toFixed(2)})`;
           });
         },
-        onComplete: ({ heardSound, matched, transcript, error }) => {
+        onComplete: ({ heardSound, match, transcript, error }) => {
           activeListener = null;
           studioBox.classList.remove('is-listening');
           speakBtn.classList.remove('is-recording');
@@ -280,10 +289,19 @@ export async function renderCardsView(container, { showToast, spawnStars, params
             spawnStars(rect.left + rect.width / 2, rect.top + rect.height / 2, 8);
 
             const praise = PRAISE_LINES[Math.floor(Math.random() * PRAISE_LINES.length)];
-            const heardNote = transcript ? ` (Gấu nghe thấy: “${transcript}”)` : '';
-            feedbackEl.innerHTML = matched
-              ? `🌟 <strong>${praise}</strong> Bé nói đúng từ “${item.word}” rồi!${currentState.echoEnabled ? ' Nghe lại giọng bé nè!' : ''}`
-              : `🌟 <strong>${praise}</strong>${heardNote}${currentState.echoEnabled ? ' Nghe lại giọng bé nè!' : ''}`;
+            const notes = {
+              word: ` Bé nói đúng từ “${item.word}” rồi!`,
+              sound: ` Bé nói “${item.sound}” giống quá!`,
+              near: ` Gần giống “${item.word}” lắm rồi, mình nghe Gấu nói lại nhé!`,
+              none: transcript ? ` (Gấu nghe thấy: “${transcript}”)` : ''
+            };
+            const praiseEl = document.createElement('strong');
+            praiseEl.textContent = praise;
+            feedbackEl.replaceChildren(
+              '🌟 ',
+              praiseEl,
+              `${notes[match]}${currentState.echoEnabled ? ' Nghe lại giọng bé nè!' : ''}`
+            );
 
             if (!currentState.echoEnabled) {
               speakText(praise);
@@ -334,11 +352,6 @@ export async function renderCardsView(container, { showToast, spawnStars, params
   }
 
   await render();
-
-  // Mở từ ô "Hỏi Gấu Mây": phát âm thẻ ngay
-  if (deepLinkItem && params.autoSpeak) {
-    speakVocabCard(deepLinkItem, { slow: Boolean(params.slow), ageStage: loadState().ageStage });
-  }
 
   return () => {
     cleanupListening();

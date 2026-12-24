@@ -146,7 +146,7 @@ export const EXTRA_FAIRY_TALES = [
     readMinutes: 6,
     moralTag: '🌾 Biết ơn hạt gạo & gia đình',
     hook: 'Bánh Chưng xanh hình vuông như đất mẹ, Bánh Giầy trắng hình tròn như bầu trời — hương vị Tết ấm áp!',
-    image: './assets/images/fairy-banh-chung.jpg',
+    image: './assets/images/fairy-banh-chung.webp',
     themeColor: '#FDF4DE',
     accentColor: '#C58A21',
     pages: [
@@ -404,7 +404,7 @@ export const EXTRA_FAIRY_TALES = [
     readMinutes: 6,
     moralTag: '✨ Thật thà & phép màu',
     hook: 'Câu thần chú vui tai "Khắc nhập! Khắc nhập!" và "Khắc xuất! Khắc xuất!" từ ông Bụt hiền từ.',
-    image: './assets/images/fairy-cay-tre.jpg',
+    image: './assets/images/fairy-cay-tre.webp',
     themeColor: '#EAF4EC',
     accentColor: '#4E7D5A',
     pages: [
@@ -533,7 +533,7 @@ export const EXTRA_FAIRY_TALES = [
     readMinutes: 5,
     moralTag: '🤍 Hiếu thảo & yêu mẹ',
     hook: 'Cô bé hiếu thảo kiên nhẫn xé từng cánh hoa trắng thành trăm cánh nhỏ để mẹ sống thật lâu bên em.',
-    image: './assets/images/fairy-hoa-cuc-trang.jpg',
+    image: './assets/images/fairy-hoa-cuc-trang.webp',
     themeColor: '#FDF4DE',
     accentColor: '#C58A21',
     pages: [

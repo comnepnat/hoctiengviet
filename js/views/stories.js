@@ -5,10 +5,10 @@
 
 import { DAILY_STORIES } from '../data/stories.js';
 import { loadState } from '../services/storage.js';
-import { playSfx, speakText, stopSpeaking } from '../services/audio.js';
+import { playSfx, scheduleSpeech, speakText, stopSpeaking } from '../services/audio.js';
 import { startToddlerListening, stopActiveListening } from '../services/voice.js';
 
-export function renderStoriesView(container, { spawnStars, params = {} }) {
+export function renderStoriesView(container, { spawnStars, onPause, params = {} }) {
   let activeStoryId = DAILY_STORIES.some((s) => s.id === params.storyId) ? params.storyId : null;
   let selectedHotspotId = null;
   let foundHotspots = new Set();
@@ -179,7 +179,7 @@ export function renderStoriesView(container, { spawnStars, params = {} }) {
 
         playSfx(hs.sfx);
         const line = hs.lines[loadState().ageStage] || hs.lines['18-24'];
-        setTimeout(() => speakText(line), 240);
+        scheduleSpeech(240, () => speakText(line));
 
         spawnStars(e.clientX || window.innerWidth / 2, e.clientY || 220, wasNew ? 6 : 3);
         if (wasNew && foundHotspots.size === story.hotspots.length) {
@@ -194,7 +194,7 @@ export function renderStoriesView(container, { spawnStars, params = {} }) {
       listenBtn.addEventListener('click', () => {
         playSfx(selected.sfx);
         const line = selected.lines[loadState().ageStage] || selected.lines['18-24'];
-        setTimeout(() => speakText(line), 200);
+        scheduleSpeech(200, () => speakText(line));
       });
     }
 
@@ -247,6 +247,12 @@ export function renderStoriesView(container, { spawnStars, params = {} }) {
       });
     }
   }
+
+  onPause?.(() => {
+    stopMic();
+    const speakBtn = container.querySelector('#btn-story-speak');
+    if (speakBtn) speakBtn.textContent = '🎤 Bé nhắc lại';
+  });
 
   if (activeStoryId) renderStoryScene(true);
   else renderPicker();

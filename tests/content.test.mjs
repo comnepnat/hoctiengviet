@@ -4,7 +4,7 @@ import { VOCABULARY, QUIZ_VOCABULARY, CATEGORIES } from '../js/data/curriculum.j
 import { FAIRY_TALES } from '../js/data/fairytales.js';
 import { FAIRY_TALES_SHORT } from '../js/data/fairytalesShort.js';
 import { DAILY_STORIES } from '../js/data/stories.js';
-import { ART_MAP } from '../js/illustrations/art.js';
+import { ART_MAP, getIllustration } from '../js/illustrations/art.js';
 import { applyDialect, localizeText } from '../js/services/dialect.js';
 import { SONGS, SONG_FILTERS, melodyForLine, melodyForSong, detectTone, KNOWN_NOTES, buildCustomSong, getSongById } from '../js/data/songs.js';
 
@@ -30,7 +30,10 @@ test('mỗi từ có đủ câu mẫu 3 giai đoạn, độ dài hợp tuổi v�
 });
 
 test('mỗi từ đều có hình minh họa (vẽ tay hoặc biểu tượng)', () => {
-  for (const v of VOCABULARY) assert.ok(ART_MAP[v.id] || v.emoji, v.id);
+  for (const v of VOCABULARY) {
+    assert.ok(ART_MAP[v.id] || v.emoji || v.swatch || v.count, v.id);
+    assert.ok(v.id === 'meo' || getIllustration(v.id) !== ART_MAP.meo, `${v.id} đang dùng hình thay thế`);
+  }
 });
 
 test('trò chơi Nghe & Tìm bỏ các từ trừu tượng', () => {
@@ -62,6 +65,29 @@ test('đổi từ vùng miền đúng và không đổi nhầm nghĩa', () => {
   assert.equal(localizeText('Ba chú heo con', 'bac'), 'Ba chú lợn con');
   assert.equal(localizeText('Con chào ba ạ', 'bac', { father: true }), 'Con chào bố ạ');
   assert.equal(localizeText('Một, hai, ba', 'bac', { father: true }), 'Một, hai, ba');
+});
+
+test('từ mở rộng đổi đúng theo miền Nam, không đụng "tất cả", "ô tô"', () => {
+  const nam = (t) => localizeText(t, 'nam', { vocab: true });
+  assert.equal(nam('Trời lạnh, con đi tất.'), 'Trời lạnh, con mang vớ.');
+  assert.equal(nam('Tất cả đi thôi'), 'Tất cả đi thôi');
+  assert.equal(nam('Bé đội mũ'), 'Bé đội nón');
+  assert.equal(nam('Con tự xúc bằng thìa.'), 'Con tự xúc bằng muỗng.');
+  assert.equal(nam('Cái ô đâu nào?'), 'Cây dù đâu nào?');
+  assert.equal(nam('Xe ô tô đâu rồi'), 'Xe ô tô đâu rồi');
+  assert.equal(nam('Xe... ô... tô'), 'Xe... ô... tô');
+  assert.equal(localizeText('Tất cả mọi người đội mũ', 'nam'), 'Tất cả mọi người đội mũ');
+});
+
+test('miền Bắc: "ba" là cha thì đổi thành "bố", là số 3 hoặc ba lô thì giữ', () => {
+  applyDialect('bac');
+  const word = (id) => VOCABULARY.find((v) => v.id === id);
+  assert.equal(word('ba').word, 'Bố');
+  assert.equal(word('so3').word, 'Số ba');
+  assert.equal(word('so3').phrases['24-30'], 'Ba ngôi sao.');
+  assert.equal(word('balo').word, 'Ba lô');
+  assert.equal(word('balo').phrases['30-36'], 'Con đeo ba lô đi học.');
+  applyDialect('goc');
 });
 
 test('đổi vùng miền rồi chọn lại "Giữ nguyên" thì dữ liệu về như cũ', () => {

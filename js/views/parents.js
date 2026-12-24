@@ -3,13 +3,15 @@
  * 1. Cài đặt độ tuổi, tốc độ đọc, giọng nói tiếng Việt, chế độ nghe lại giọng bé & hẹn giờ mắt
  * 2. Phòng thu giọng Ba Mẹ (lưu offline trong IndexedDB)
  * 3. Nhật ký từ đầu tiên & mốc phát triển ngôn ngữ 18–36 tháng
- * 4. Mẹo dạy bé nói tự nhiên mỗi ngày
+ * 4. Sao lưu & khôi phục dữ liệu của bé
+ * 5. Mẹo dạy bé nói tự nhiên mỗi ngày
  */
 
 import { AGE_STAGES, CATEGORIES, VOCABULARY, getVocabByCategory } from '../data/curriculum.js';
 import { DAILY_PARENT_TIPS, SPEECH_MILESTONES, WHEN_TO_SEEK_HELP } from '../data/parentTips.js';
 import {
   getAiApiKey,
+  getAllParentRecordings,
   loadState,
   saveAiApiKey,
   saveState,
@@ -24,6 +26,7 @@ import {
   getActiveVoiceInfo,
   getLastAiVoiceError,
   getVietnameseVoices,
+  hasDeviceVietnameseVoice,
   playBlob,
   resetAiVoiceSession,
   testAiVoice,
@@ -33,12 +36,55 @@ import {
   speakText,
   stopSpeaking
 } from '../services/audio.js';
+import { centerActiveTab } from './categoryTabs.js';
 import { startParentRecording } from '../services/voice.js';
 import { DIALECTS, applyDialect } from '../services/dialect.js';
+import { backupFileName, buildBackup, mergeBackupState, parseBackup } from '../services/backup.js';
 
 function escapeAttr(str) {
   return String(str ?? '').replace(/[&"<>]/g, (c) => ({ '&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;' })[c]);
 }
+
+function formatSize(bytes) {
+  return bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
+/** '2026-12-24' → '24/12' */
+function shortDay(day) {
+  const [, month, date] = day.split('-');
+  return `${Number(date)}/${Number(month)}`;
+}
+
+/** Gom từ bé đã nói theo tháng, tháng mới nhất lên đầu; từ đánh dấu trước bản này chưa có ngày */
+function groupSpokenByMonth(state) {
+  const groups = new Map();
+  for (const item of VOCABULARY) {
+    if (!state.spokenWords.includes(item.id)) continue;
+    const day = state.spokenDates[item.id] || '';
+    const month = day.slice(0, 7);
+    if (!groups.has(month)) groups.set(month, []);
+    groups.get(month).push({ word: item.word, day });
+  }
+  return [...groups.entries()]
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([month, words]) => ({
+      label: month ? `Tháng ${Number(month.slice(5))}/${month.slice(0, 4)}` : 'Trước đó (chưa ghi ngày)',
+      words: words.sort((a, b) => b.day.localeCompare(a.day))
+    }));
+}
+
+const VOICE_GUIDE = `
+  <details class="cloud-tts-guide" open>
+    <summary>Cách bật giọng đọc tiếng Việt trên máy này</summary>
+    <ul>
+      <li><strong>iPhone / iPad:</strong> Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Việt, rồi tải giọng.</li>
+      <li><strong>Android:</strong> Cài đặt → tìm "Chuyển văn bản sang giọng nói" → chọn công cụ của Google → cài dữ liệu giọng nói Tiếng Việt.</li>
+      <li><strong>Windows:</strong> mở Bi Bô bằng Microsoft Edge (có sẵn giọng Hoài My, Nam Minh).</li>
+      <li><strong>Mac:</strong> Cài đặt hệ thống → Trợ năng → Nội dung được đọc → Giọng nói hệ thống → thêm Tiếng Việt.</li>
+    </ul>
+    <p class="setting-hint">Tên mục có thể hơi khác tùy đời máy. Trong lúc chờ, Ba Mẹ có thể thu giọng mình ở mục "Giọng Ba Mẹ".</p>
+  </details>
+`;
 
 export async function renderParentView(
   container,
@@ -48,11 +94,14 @@ export async function renderParentView(
   let recordCategory = CATEGORIES[0].id;
   let recordingId = null;
   let activeRecorder = null;
+  let isDisposed = false;
+  let readyBackup = null; // { blob, name, summary } — file đã tạo, chờ Ba Mẹ bấm lưu
 
   async function render() {
     const state = loadState();
     const voices = getVietnameseVoices();
     const recordedIds = new Set(await listParentRecordingIds());
+    if (isDisposed) return;
 
     container.innerHTML = `
       <section class="parent-view" aria-label="Góc Ba Mẹ">
@@ -68,6 +117,7 @@ export async function renderParentView(
           <button type="button" class="parent-tab-btn ${activeTab === 'voice' ? 'is-active' : ''}" data-tab="voice">🎙️ Giọng Ba Mẹ (${recordedIds.size})</button>
           <button type="button" class="parent-tab-btn ${activeTab === 'diary' ? 'is-active' : ''}" data-tab="diary">⭐ Nhật ký từ (${state.spokenWords.length}/${VOCABULARY.length})</button>
           <button type="button" class="parent-tab-btn ${activeTab === 'tips' ? 'is-active' : ''}" data-tab="tips">💡 Mẹo dạy nói</button>
+          <button type="button" class="parent-tab-btn ${activeTab === 'backup' ? 'is-active' : ''}" data-tab="backup">💾 Sao lưu</button>
         </div>
 
         <div id="parent-tab-body" class="parent-panel"></div>
@@ -83,6 +133,7 @@ export async function renderParentView(
           recordingId = null;
         }
         activeTab = btn.dataset.tab;
+        readyBackup = null;
         render();
       });
     });
@@ -95,6 +146,8 @@ export async function renderParentView(
       renderVoiceStudioTab(body, recordedIds);
     } else if (activeTab === 'diary') {
       renderDiaryTab(body, state);
+    } else if (activeTab === 'backup') {
+      renderBackupTab(body, state, recordedIds.size);
     } else {
       renderTipsTab(body);
     }
@@ -165,6 +218,7 @@ export async function renderParentView(
           <span><strong>Giọng đang dùng:</strong> ${voiceInfo.label}</span>
           <button id="btn-test-voice" class="small-action-btn" type="button">🔊 Nghe thử kể chuyện</button>
         </div>
+        ${hasDeviceVietnameseVoice() || getAiApiKey(state) ? '' : VOICE_GUIDE}
 
         <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:4px;">
           <select id="voice-select" class="styled-select" aria-label="Chọn giọng đọc tiếng Việt của thiết bị">
@@ -479,6 +533,8 @@ export async function renderParentView(
       </div>
     `;
 
+    centerActiveTab(body);
+
     body.querySelectorAll('[data-rcat]').forEach((btn) => {
       btn.addEventListener('click', () => {
         playSfx('tap');
@@ -506,13 +562,14 @@ export async function renderParentView(
           onDone: async ({ blob, error }) => {
             activeRecorder = null;
             recordingId = null;
+            if (blob) await saveParentRecording(id, blob);
+            if (isDisposed) return; // Ba Mẹ đã sang màn hình khác: chỉ lưu, không vẽ lại
             if (error) {
               showToast(error);
               render();
               return;
             }
             if (blob) {
-              await saveParentRecording(id, blob);
               playSfx('celebrate');
               showToast('Đã lưu giọng Ba Mẹ thành công!');
             }
@@ -520,7 +577,7 @@ export async function renderParentView(
           }
         });
 
-        if (!activeRecorder) {
+        if (!activeRecorder && !isDisposed) {
           recordingId = null;
           render();
         }
@@ -547,6 +604,7 @@ export async function renderParentView(
   function renderDiaryTab(body, state) {
     const count = state.spokenWords.length;
     const percent = Math.round((count / VOCABULARY.length) * 100);
+    const months = groupSpokenByMonth(state);
 
     body.innerHTML = `
       <div class="milestone-summary">
@@ -572,6 +630,7 @@ export async function renderParentView(
                     <button type="button" class="diary-chip ${spoken ? 'is-spoken' : ''}" data-toggle-word="${item.id}">
                       <span>${spoken ? '⭐' : '○'}</span>
                       <span>${item.word}</span>
+                      ${state.spokenDates[item.id] ? `<span class="diary-chip__day">${shortDay(state.spokenDates[item.id])}</span>` : ''}
                     </button>
                   `;
                 })
@@ -580,6 +639,29 @@ export async function renderParentView(
           </div>
         `;
       }).join('')}
+
+      ${
+        months.length
+          ? `
+      <div class="setting-group">
+        <h3 class="setting-label">📅 Bé nói được từ nào, lúc nào</h3>
+        <p class="setting-hint">Ngày ghi theo lúc Ba Mẹ đánh dấu. Mang theo mục này khi đi khám cũng rất tiện.</p>
+        <ul class="diary-timeline">
+          ${months
+            .map(
+              (m) => `
+            <li>
+              <strong>${m.label}: ${m.words.length} từ</strong>
+              <span>${m.words.map((w) => (w.day ? `${w.word} (${shortDay(w.day)})` : w.word)).join(', ')}</span>
+            </li>
+          `
+            )
+            .join('')}
+        </ul>
+      </div>
+      `
+          : ''
+      }
 
       <div class="setting-group">
         <h3 class="setting-label">Mốc phát triển lời nói tham khảo (18–36 tháng)</h3>
@@ -628,6 +710,138 @@ export async function renderParentView(
     });
   }
 
+  /* ---------- Sao lưu & khôi phục ---------- */
+  function renderBackupTab(body, state, recordingCount) {
+    const lastBackup = state.lastBackupAt ? new Date(state.lastBackupAt).toLocaleDateString('vi-VN') : '';
+
+    body.innerHTML = `
+      <div class="setting-group">
+        <h2 class="setting-label">Sao lưu dữ liệu của bé</h2>
+        <p class="setting-hint">
+          Giọng thu, nhật ký từ và bài hát tự thêm chỉ nằm trên máy này. Xóa dữ liệu trình duyệt hoặc đổi máy là mất,
+          nên thỉnh thoảng Ba Mẹ lưu một bản ra file nhé.
+        </p>
+        <ul class="backup-list">
+          <li>🎙️ ${recordingCount} bản thu và file bài hát</li>
+          <li>⭐ ${state.spokenWords.length} từ trong nhật ký</li>
+          <li>🎵 ${state.customSongs.length} bài hát Ba Mẹ tự thêm</li>
+          <li>⚙️ Độ tuổi, vùng miền, hẹn giờ và tốc độ đọc</li>
+        </ul>
+        <p class="setting-hint">API Key giọng AI không nằm trong file. ${lastBackup ? `Lần sao lưu gần nhất: <strong>${lastBackup}</strong>.` : 'Ba Mẹ chưa sao lưu lần nào.'}</p>
+        <div class="cloud-tts-actions">
+          ${
+            readyBackup
+              ? `<button id="btn-backup-save" class="small-action-btn small-action-btn--rec" type="button">⬇️ Lưu file (${formatSize(readyBackup.blob.size)})</button>`
+              : '<button id="btn-backup-make" class="small-action-btn small-action-btn--rec" type="button">💾 Tạo bản sao lưu</button>'
+          }
+        </div>
+        <p id="backup-status" class="cloud-tts-status" role="status" aria-live="polite">${
+          readyBackup ? 'File đã sẵn sàng. Lưu vào máy hoặc Drive, Zalo… để dành nhé.' : ''
+        }</p>
+      </div>
+
+      <div class="setting-group">
+        <h2 class="setting-label">Khôi phục từ file</h2>
+        <p class="setting-hint">Chọn file <strong>.bibo</strong> đã lưu. Nhật ký và bài hát được gộp thêm, không xóa thứ đang có trên máy.</p>
+        <div class="cloud-tts-actions">
+          <label class="small-action-btn small-action-btn--file" for="backup-file">📂 Chọn file sao lưu</label>
+          <input id="backup-file" class="visually-hidden-input" type="file" />
+        </div>
+        <p id="restore-status" class="cloud-tts-status" role="status" aria-live="polite"></p>
+      </div>
+    `;
+
+    body.querySelector('#btn-backup-make')?.addEventListener('click', async (e) => {
+      e.currentTarget.disabled = true;
+      const status = body.querySelector('#backup-status');
+      status.textContent = '⏳ Đang gom dữ liệu...';
+      try {
+        const blob = buildBackup(loadState(), await getAllParentRecordings());
+        readyBackup = { blob, name: backupFileName() };
+        playSfx('tap');
+        render();
+      } catch {
+        e.target.disabled = false;
+        status.textContent = '❌ Không đọc được dữ liệu trên máy, Ba Mẹ thử lại nhé.';
+      }
+    });
+
+    body.querySelector('#btn-backup-save')?.addEventListener('click', async () => {
+      const saved = await saveBackupFile(readyBackup);
+      if (!saved) return;
+      saveState({ lastBackupAt: new Date().toISOString() });
+      readyBackup = null;
+      playSfx('celebrate');
+      showToast('Đã xuất file sao lưu. Ba Mẹ kiểm tra file đã nằm trong máy nhé.', 4500);
+      render();
+    });
+
+    body.querySelector('#backup-file').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      const status = body.querySelector('#restore-status');
+      status.textContent = '⏳ Đang đọc file...';
+      try {
+        const backup = await parseBackup(file);
+        if (!window.confirm(await describeRestore(backup))) {
+          status.textContent = 'Đã hủy, dữ liệu trên máy giữ nguyên.';
+          return;
+        }
+        status.textContent = '⏳ Đang khôi phục...';
+        for (const rec of backup.recordings) await saveParentRecording(rec.key, rec.blob);
+        const next = saveState(mergeBackupState(loadState(), backup.state));
+        readyBackup = null;
+        applyDialect(next.dialect);
+        onStageChanged(next.ageStage);
+        onTimerChanged(next.timerMinutes);
+        playSfx('celebrate');
+        showToast(`Đã khôi phục ${backup.recordings.length} bản thu và ${backup.state.spokenWords.length} từ trong nhật ký!`, 4500);
+        render();
+      } catch (err) {
+        status.textContent =
+          err?.name === 'QuotaExceededError'
+            ? '❌ Máy không đủ chỗ trống để khôi phục hết bản thu.'
+            : `❌ ${err?.message || 'Không khôi phục được file này.'}`;
+      }
+    });
+  }
+
+  async function describeRestore(backup) {
+    const existing = new Set(await listParentRecordingIds());
+    const replaced = backup.recordings.filter((r) => existing.has(r.key)).length;
+    return [
+      `Khôi phục bản sao lưu${backup.createdAt ? ` ngày ${backup.createdAt.toLocaleDateString('vi-VN')}` : ''}?`,
+      `• ${backup.recordings.length} bản thu và file bài hát`,
+      `• ${backup.state.spokenWords.length} từ trong nhật ký, ${backup.state.customSongs.length} bài hát tự thêm`,
+      replaced ? `\n${replaced} bản thu trùng trên máy này sẽ bị thay bằng bản trong file.` : ''
+    ]
+      .filter(Boolean)
+      .join('\n');
+  }
+
+  /** Điện thoại: mở bảng chia sẻ (lưu vào Tệp, Drive, Zalo…). Máy tính hoặc máy không hỗ trợ: tải xuống. */
+  async function saveBackupFile({ blob, name }) {
+    const file = new File([blob], name, { type: blob.type });
+    if (window.matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: 'Sao lưu Bi Bô' });
+        return true;
+      } catch (err) {
+        if (err?.name === 'AbortError') return false; // Ba Mẹ tự đóng bảng chia sẻ
+      }
+    }
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = name;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    return true;
+  }
+
   function renderTipsTab(body) {
     body.innerHTML = `
       <div class="setting-group">
@@ -650,6 +864,7 @@ export async function renderParentView(
   render();
 
   return () => {
+    isDisposed = true;
     if (activeRecorder) {
       activeRecorder.stop();
       activeRecorder = null;
