@@ -2,7 +2,7 @@
  * Home View — Trang chủ nhẹ nhàng, ít kích thích, dễ chạm cho bé 18–36 tháng
  */
 
-import { AGE_STAGES, getStageMeta } from '../data/curriculum.js';
+import { AGE_STAGES, VOCABULARY, getStageMeta } from '../data/curriculum.js';
 import { DAILY_PARENT_TIPS } from '../data/parentTips.js';
 import { FAIRY_TALES } from '../data/fairytales.js';
 import { loadState, saveState } from '../services/storage.js';
@@ -33,61 +33,15 @@ export function renderHomeView(container, helpers) {
     <section class="home-view" aria-label="Trang chủ Bi Bô">
       <div class="hero-welcome">
         <button id="mascot-greet-btn" class="hero-welcome__avatar-btn" type="button" aria-label="Chạm vào Bạn Gấu Mây để nghe lời chào">
-          <img src="./assets/images/mascot-bear.jpg" alt="Bạn Gấu Mây vẫy tay chào bé" class="hero-welcome__img" />
+          <img src="./assets/images/mascot-bear.webp" alt="Bạn Gấu Mây vẫy tay chào bé" class="hero-welcome__img" />
           <span class="hero-welcome__tap-hint" aria-hidden="true">🔊</span>
         </button>
 
         <div class="hero-welcome__content">
           <h1 class="hero-welcome__title">Chào bé yêu! Mình cùng tập nói nhé</h1>
-          <p class="hero-welcome__subtitle">Chạm vào Bạn Gấu hoặc chọn một hoạt động bên dưới. Học chậm rãi, tự nhiên cùng ba mẹ mỗi ngày.</p>
-          <div class="hero-welcome__chips" role="group" aria-label="Chọn giai đoạn độ tuổi">
-            ${AGE_STAGES.map(
-              (s) => `
-              <button
-                type="button"
-                class="quick-stage-btn ${s.id === state.ageStage ? 'is-active' : ''}"
-                data-stage="${s.id}"
-                aria-pressed="${s.id === state.ageStage}"
-              >
-                ${s.label} · ${s.shortTitle}
-              </button>
-            `
-            ).join('')}
-          </div>
+          <p class="hero-welcome__subtitle">Chạm vào Bạn Gấu hoặc chọn một hoạt động bên dưới.</p>
         </div>
       </div>
-
-      <form id="ask-bear-form" class="ask-bear" role="search" aria-label="Hỏi Gấu Mây bằng lời nói tự nhiên" autocomplete="off">
-        <label for="ask-bear-input" class="ask-bear__label">💬 Hỏi Gấu Mây — gõ hoặc nói tự nhiên</label>
-        <div class="ask-bear__row">
-          <input
-            id="ask-bear-input"
-            class="ask-bear__input"
-            type="text"
-            inputmode="text"
-            enterkeyhint="send"
-            maxlength="160"
-            placeholder="Vd: kể chuyện Cây Khế"
-          />
-          ${
-            micSupported
-              ? `<button id="ask-bear-mic" class="ask-bear__mic" type="button" aria-label="Nói với Gấu Mây">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="9" y="3" width="6" height="11" rx="3"/>
-                    <path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>
-                  </svg>
-                </button>`
-              : ''
-          }
-          <button class="ask-bear__send" type="submit" aria-label="Gửi cho Gấu Mây">Gửi</button>
-        </div>
-        <div class="ask-bear__chips" role="group" aria-label="Câu gợi ý">
-          ${suggestions
-            .map((sug) => `<button type="button" class="ask-bear__chip" data-suggest="${escapeHtml(sug)}">${escapeHtml(sug)}</button>`)
-            .join('')}
-        </div>
-        <p id="ask-bear-reply" class="ask-bear__reply" role="status" aria-live="polite" hidden></p>
-      </form>
 
       <div class="activity-grid">
         <button id="door-cards" class="activity-door activity-door--cards" type="button">
@@ -98,7 +52,7 @@ export function renderHomeView(container, helpers) {
             </svg>
           </div>
           <h2 class="activity-door__title">Sách tranh biết nói</h2>
-          <p class="activity-door__desc">52 thẻ hình: con vật, đồ vật, việc bé làm và từ giao tiếp như "nữa", "hết", "cho con".</p>
+          <p class="activity-door__desc">${VOCABULARY.length} thẻ hình: con vật, đồ dùng, màu sắc, cảm xúc và từ giao tiếp như "nữa", "hết", "cho con".</p>
           <span class="activity-door__cta">Mở sách tranh →</span>
         </button>
 
@@ -155,6 +109,56 @@ export function renderHomeView(container, helpers) {
         </button>
       </div>
 
+      <form id="ask-bear-form" class="ask-bear" role="search" aria-label="Hỏi Gấu Mây bằng lời nói tự nhiên" autocomplete="off">
+        <label for="ask-bear-input" class="ask-bear__label">💬 Hỏi Gấu Mây — gõ hoặc nói tự nhiên</label>
+        <div class="ask-bear__row">
+          <input
+            id="ask-bear-input"
+            class="ask-bear__input"
+            type="text"
+            inputmode="text"
+            enterkeyhint="send"
+            maxlength="160"
+            placeholder="Vd: kể chuyện Cây Khế"
+          />
+          ${
+            micSupported
+              ? `<button id="ask-bear-mic" class="ask-bear__mic" type="button" aria-label="Nói với Gấu Mây">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="3" width="6" height="11" rx="3"/>
+                    <path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>
+                  </svg>
+                </button>`
+              : ''
+          }
+          <button class="ask-bear__send" type="submit" aria-label="Gửi cho Gấu Mây">Gửi</button>
+        </div>
+        <div class="ask-bear__chips" role="group" aria-label="Câu gợi ý">
+          ${suggestions
+            .map((sug) => `<button type="button" class="ask-bear__chip" data-suggest="${escapeHtml(sug)}">${escapeHtml(sug)}</button>`)
+            .join('')}
+        </div>
+        <p id="ask-bear-reply" class="ask-bear__reply" role="status" aria-live="polite" hidden></p>
+      </form>
+
+      <div class="stage-picker">
+        <span id="stage-picker-label" class="stage-picker__label">Tuổi của bé</span>
+        <div class="stage-picker__chips" role="group" aria-labelledby="stage-picker-label">
+          ${AGE_STAGES.map(
+            (s) => `
+            <button
+              type="button"
+              class="quick-stage-btn ${s.id === state.ageStage ? 'is-active' : ''}"
+              data-stage="${s.id}"
+              aria-pressed="${s.id === state.ageStage}"
+            >
+              ${s.label}<span class="quick-stage-btn__more"> · ${s.shortTitle}</span>
+            </button>
+          `
+          ).join('')}
+        </div>
+      </div>
+
       <aside class="daily-tip-strip" aria-label="Mẹo nhỏ cho Ba Mẹ">
         <div class="daily-tip-strip__body">
           <span class="daily-tip-strip__eyebrow">Mẹo đồng hành cho Ba Mẹ · ${tip.title}</span>
@@ -188,7 +192,7 @@ export function renderHomeView(container, helpers) {
     });
   });
 
-  // 4 cánh cửa hoạt động
+  // 5 cánh cửa hoạt động
   container.querySelector('#door-cards').addEventListener('click', () => {
     playSfx('tap');
     navigate('cards');

@@ -7,6 +7,7 @@
  */
 
 import { EXTRA_CATEGORIES, EXTRA_VOCABULARY } from './vocabExtra.js';
+import { MORE_CATEGORIES, MORE_VOCABULARY } from './vocabMore.js';
 
 export const AGE_STAGES = [
   {
@@ -655,10 +656,10 @@ const CORE_VOCABULARY = [
   }
 ];
 
-export const CATEGORIES = [...CORE_CATEGORIES, ...EXTRA_CATEGORIES];
+export const CATEGORIES = [...CORE_CATEGORIES, ...EXTRA_CATEGORIES, ...MORE_CATEGORIES];
 
-/** 52 từ: 30 danh từ quen thuộc + 12 từ hành động + 10 từ giao tiếp */
-export const VOCABULARY = [...CORE_VOCABULARY, ...EXTRA_VOCABULARY];
+/** 92 từ: 30 danh từ quen thuộc + 12 từ hành động + 10 từ giao tiếp + 40 từ mở rộng (quần áo, đồ nhà, cảm xúc, màu, số) */
+export const VOCABULARY = [...CORE_VOCABULARY, ...EXTRA_VOCABULARY, ...MORE_VOCABULARY];
 
 /** Từ dùng được trong trò chơi Nghe & Tìm (bỏ các từ trừu tượng như "nữa", "hết") */
 export const QUIZ_VOCABULARY = VOCABULARY.filter((item) => item.quiz !== false);

@@ -18,6 +18,11 @@ import {
 let audioCtx = null;
 let currentAudioEl = null;
 let pendingSpeechResolve = null;
+/**
+ * Số thứ tự lượt nói. Mỗi lần có lượt nói mới hoặc bị dừng thì tăng lên; phần chạy trễ
+ * (chờ tải giọng AI, chờ âm minh họa) thấy số đã đổi thì tự bỏ, không đọc nhầm sang thẻ khác.
+ */
+let speechTurn = 0;
 let ambientTimerId = null;
 let ambientStep = 0;
 
@@ -281,23 +286,35 @@ export function scoreVietnameseVoice(voice) {
   return score;
 }
 
+/** Chỉ trả về giọng tiếng Việt — không bao giờ lấy giọng nước ngoài thay thế (bé sẽ học sai dấu) */
 export function getVietnameseVoices() {
   if (!('speechSynthesis' in window)) return [];
   const all = window.speechSynthesis.getVoices() || [];
-  const vi = all.filter((v) => v.lang && v.lang.toLowerCase().startsWith('vi'));
-  const list = vi.length ? vi : all.slice(0, 6);
-  return [...list].sort((a, b) => scoreVietnameseVoice(b) - scoreVietnameseVoice(a));
+  return all
+    .filter((v) => v.lang && v.lang.toLowerCase().startsWith('vi'))
+    .sort((a, b) => scoreVietnameseVoice(b) - scoreVietnameseVoice(a));
 }
 
 export function pickBestVietnameseVoice(selectedURI = '') {
-  if (!('speechSynthesis' in window)) return null;
-  const all = window.speechSynthesis.getVoices() || [];
-  if (selectedURI) {
-    const exact = all.find((v) => v.voiceURI === selectedURI);
-    if (exact) return exact;
-  }
   const ranked = getVietnameseVoices();
-  return ranked[0] || null;
+  return (selectedURI && ranked.find((v) => v.voiceURI === selectedURI)) || ranked[0] || null;
+}
+
+/**
+ * Thiết bị có đọc được tiếng Việt không.
+ * Danh sách giọng rỗng = trình duyệt chưa tải xong hoặc không công bố → cứ để hệ thống tự chọn theo vi-VN.
+ */
+export function hasDeviceVietnameseVoice() {
+  if (!('speechSynthesis' in window)) return false;
+  const all = window.speechSynthesis.getVoices() || [];
+  return all.length === 0 || getVietnameseVoices().length > 0;
+}
+
+/** Báo cho app hiện lời nhắc Ba Mẹ (app tự giới hạn để không nhắc dồn dập) */
+function notifyMissingVoice() {
+  if (typeof window.dispatchEvent === 'function' && typeof CustomEvent !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('bibo:missing-vi-voice'));
+  }
 }
 
 export function getActiveVoiceInfo() {
@@ -396,8 +413,9 @@ export function updateMediaSession({
   if (!('mediaSession' in navigator)) return;
   try {
     if (typeof MediaMetadata !== 'undefined') {
+      const artworkType = artworkSrc.endsWith('.svg') ? 'image/svg+xml' : 'image/webp';
       const artwork = artworkSrc
-        ? [{ src: new URL(artworkSrc, window.location.href).href, sizes: '512x512', type: 'image/jpeg' }]
+        ? [{ src: new URL(artworkSrc, window.location.href).href, sizes: '512x512', type: artworkType }]
         : [];
       navigator.mediaSession.metadata = new MediaMetadata({ title, artist, album, artwork });
     }
@@ -453,7 +471,22 @@ export async function releaseWakeLock() {
   activeWakeLock = null;
 }
 
+/** Dừng hẳn: tắt tiếng đang phát và hủy luôn mọi lời nói đang chờ */
 export function stopSpeaking() {
+  speechTurn += 1;
+  haltPlayback();
+}
+
+/** Chạy một việc phát tiếng sau ít lâu, trừ khi trong lúc chờ đã có lượt nói khác hoặc bị dừng */
+export function scheduleSpeech(delayMs, action) {
+  speechTurn += 1;
+  const myTurn = speechTurn;
+  setTimeout(() => {
+    if (myTurn === speechTurn) action();
+  }, delayMs);
+}
+
+function haltPlayback() {
   if (pendingSpeechResolve) {
     const fn = pendingSpeechResolve;
     pendingSpeechResolve = null;
@@ -475,8 +508,9 @@ export function stopSpeaking() {
 }
 
 export function playBlob(blob, { playbackRate = 1 } = {}) {
+  speechTurn += 1;
   return new Promise((resolve) => {
-    stopSpeaking();
+    haltPlayback();
     const audio = getSharedAudioEl();
     const url = URL.createObjectURL(blob);
     sharedAudioUrl = url;
@@ -699,9 +733,14 @@ function cleanTextForNaturalSpeech(raw) {
 
 function speakSingleBrowserChunk(text, { rate = 0.94, pitch = 1.0 } = {}) {
   return new Promise((resolve) => {
-    stopSpeaking();
+    haltPlayback();
     const cleaned = cleanTextForNaturalSpeech(text);
-    if (!('speechSynthesis' in window) || !cleaned) {
+    if (!cleaned) {
+      resolve(false);
+      return;
+    }
+    if (!hasDeviceVietnameseVoice()) {
+      notifyMissingVoice();
       resolve(false);
       return;
     }
@@ -759,10 +798,13 @@ export async function speakText(text, { rateOverride = null, pitch = 1.0 } = {})
   const state = loadState();
   const cleaned = cleanTextForNaturalSpeech(text);
   if (!cleaned) return false;
+  speechTurn += 1;
+  const myTurn = speechTurn;
 
   // 1. Ưu tiên Giọng AI Siêu Tự Nhiên nếu Ba Mẹ đã bật & nhập API Key
   if (getAiApiKey(state)) {
     const aiBlob = await fetchAiSpeechBlob(cleaned, state);
+    if (myTurn !== speechTurn) return false;
     if (aiBlob) {
       const rate = rateOverride ? Math.max(0.82, Math.min(1.15, rateOverride / 0.94)) : 1;
       return playBlob(aiBlob, { playbackRate: rate });
@@ -783,11 +825,14 @@ export async function speakNaturalParagraph(
 ) {
   const state = loadState();
   const rate = rateOverride ?? state.fairyStoryRate ?? 0.94;
+  speechTurn += 1;
+  const myTurn = speechTurn;
+  const stillMine = () => myTurn === speechTurn && shouldContinue();
 
   // Nếu có Giọng AI tự nhiên (OpenAI / Google Neural2 / ElevenLabs): đọc trọn đoạn mượt mà luôn!
   if (getAiApiKey(state)) {
     const aiBlob = await fetchAiSpeechBlob(paragraph, state);
-    if (!shouldContinue()) return false;
+    if (!stillMine()) return false;
     if (aiBlob) {
       const speedRatio = Math.max(0.84, Math.min(1.12, rate / 0.94));
       return playBlob(aiBlob, { playbackRate: speedRatio });
@@ -797,13 +842,13 @@ export async function speakNaturalParagraph(
   // Với giọng trình duyệt: tách câu & thoại + nghỉ lấy hơi tự nhiên, pitch 1.0 (1.03 cho câu thoại vui)
   const chunks = splitIntoStoryChunks(paragraph);
   for (let i = 0; i < chunks.length; i++) {
-    if (!shouldContinue()) return false;
+    if (!stillMine()) return false;
     const ch = chunks[i];
     const chunkPitch = ch.isDialogue ? 1.03 : 1.0;
     const chunkRate = ch.isDialogue ? Math.min(1.04, rate + 0.02) : rate;
     const ok = await speakSingleBrowserChunk(ch.text, { rate: chunkRate, pitch: chunkPitch });
-    if (!shouldContinue()) return false;
-    if (!ok && !('speechSynthesis' in window)) return false;
+    if (!stillMine()) return false;
+    if (!ok && !hasDeviceVietnameseVoice()) return false;
     if (i < chunks.length - 1) {
       await new Promise((r) => setTimeout(r, ch.pauseAfterMs));
     }
@@ -815,18 +860,25 @@ export async function speakNaturalParagraph(
  * Phát từ vựng: ưu tiên bản thu âm giọng Ba Mẹ nếu có (trừ khi chế độ đọc chậm từng tiếng)
  */
 export async function speakVocabCard(vocabItem, { slow = false, ageStage = '18-24' } = {}) {
-  if (!slow) {
-    const parentBlob = await getParentRecording(vocabItem.id);
-    if (parentBlob) {
-      playSfx(vocabItem.sfx);
-      await new Promise((r) => setTimeout(r, 260));
-      await playBlob(parentBlob);
-      return { usedParentVoice: true };
-    }
-  }
+  speechTurn += 1;
+  let myTurn = speechTurn;
+  haltPlayback();
+
+  const parentBlob = slow ? null : await getParentRecording(vocabItem.id);
+  if (myTurn !== speechTurn) return { usedParentVoice: false };
 
   playSfx(vocabItem.sfx);
-  await new Promise((r) => setTimeout(r, 240));
+  await new Promise((r) => setTimeout(r, parentBlob ? 260 : 240));
+  if (myTurn !== speechTurn) return { usedParentVoice: false };
+
+  if (parentBlob) {
+    const playing = playBlob(parentBlob);
+    myTurn = speechTurn;
+    const ok = await playing;
+    // Phát xong, hoặc đã bị lượt khác thay → thôi. Máy không đọc được bản thu (khác định dạng) → đọc giọng mẫu.
+    if (ok || myTurn !== speechTurn) return { usedParentVoice: true };
+  }
+
   const script = slow ? vocabItem.slowText : vocabItem.phrases[ageStage] || vocabItem.word;
   await speakText(script, { rateOverride: slow ? 0.76 : null, pitch: 1.0 });
   return { usedParentVoice: false };

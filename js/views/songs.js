@@ -50,7 +50,7 @@ function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-export function renderSongsView(container, { spawnStars, showToast, params = {} }) {
+export function renderSongsView(container, { spawnStars, showToast, onPause, params = {} }) {
   let activeFilter = SONG_FILTERS.some((f) => f.id === params.filter) ? params.filter : 'all';
   const allSongs = () => [...getCustomSongs(), ...SONGS];
   const findSong = (id) => getSongById(id, getCustomSongs());
@@ -65,6 +65,7 @@ export function renderSongsView(container, { spawnStars, showToast, params = {} 
 
   let stopMusicBox = null;
   let groove = null;
+  let isDisposed = false;
 
   function stopPlayback() {
     playToken += 1;
@@ -404,10 +405,11 @@ export function renderSongsView(container, { spawnStars, showToast, params = {} 
         onDone: async ({ blob, error }) => {
           activeRecorder = null;
           isRecording = false;
+          if (blob) await saveParentRecording(songRecordingKey(song.id), blob);
+          if (isDisposed) return; // Ba Mẹ đã sang màn hình khác: chỉ lưu, không vẽ lại
           if (error) {
             if (showToast) showToast(error);
           } else if (blob) {
-            await saveParentRecording(songRecordingKey(song.id), blob);
             recordedIds.add(song.id);
             playSfx('celebrate');
             if (showToast) showToast('Đã lưu giọng hát của Ba Mẹ cho bài này!');
@@ -415,7 +417,7 @@ export function renderSongsView(container, { spawnStars, showToast, params = {} 
           if (activeSongId === song.id) renderPlayer();
         }
       });
-      if (!activeRecorder && isRecording) {
+      if (!activeRecorder && isRecording && !isDisposed) {
         isRecording = false;
         renderPlayer();
       }
@@ -569,6 +571,12 @@ export function renderSongsView(container, { spawnStars, showToast, params = {} 
     finishRound(song, token, startParent);
   }
 
+  // Hết giờ chơi: tắt nhạc và ngừng thu
+  onPause?.(() => {
+    stopRecorder();
+    stopPlayback();
+  });
+
   // Khởi chạy
   refreshRecorded().then(() => {
     if (activeSongId) renderPlayer();
@@ -577,6 +585,7 @@ export function renderSongsView(container, { spawnStars, showToast, params = {} 
   container.innerHTML = '<section class="songs-view"><p class="section-sub">Đang mở bài hát…</p></section>';
 
   return () => {
+    isDisposed = true;
     playToken += 1;
     if (groove) {
       groove.stop();

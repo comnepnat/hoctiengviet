@@ -8,7 +8,7 @@ export const DAILY_STORIES = [
     id: 'morning',
     title: 'Buổi sáng của bé',
     subtitle: 'Chào mặt trời, uống sữa ấm và đọc sách nào!',
-    image: './assets/images/scene-morning.jpg',
+    image: './assets/images/scene-morning.webp',
     introVoice: 'Chào buổi sáng bé yêu! Bé hãy chạm vào các đồ vật trong phòng để cùng trò chuyện nhé!',
     hotspots: [
       {
@@ -87,7 +87,7 @@ export const DAILY_STORIES = [
     id: 'park',
     title: 'Đi công viên chơi',
     subtitle: 'Nghe chim hót, đá bóng tròn và ngắm hoa thơm.',
-    image: './assets/images/scene-park.jpg',
+    image: './assets/images/scene-park.webp',
     introVoice: 'A, mình ra công viên chơi rồi! Bé xem ở công viên có những gì nào?',
     hotspots: [
       {
@@ -166,7 +166,7 @@ export const DAILY_STORIES = [
     id: 'mealtime',
     title: 'Giờ ăn ngon miệng',
     subtitle: 'Bát cơm thơm, quả táo giòn, chuối vàng và cốc sữa.',
-    image: './assets/images/scene-mealtime.jpg',
+    image: './assets/images/scene-mealtime.webp',
     introVoice: 'Đến giờ ăn ngon rồi! Bé hãy chạm vào món ăn trên bàn và nói tên món đó nhé!',
     hotspots: [
       {
@@ -245,7 +245,7 @@ export const DAILY_STORIES = [
     id: 'bedtime',
     title: 'Giờ đi ngủ êm dịu',
     subtitle: 'Chào ông trăng, tắt đèn và chúc bạn Gấu ngủ ngon.',
-    image: './assets/images/scene-bedtime.jpg',
+    image: './assets/images/scene-bedtime.webp',
     introVoice: 'Trời tối êm dịu rồi. Mình cùng chạm nhẹ để chúc mọi người ngủ ngon nhé!',
     hotspots: [
       {

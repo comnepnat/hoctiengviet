@@ -9,13 +9,16 @@
    - **24–30 tháng**: Mở rộng sang cụm 2–3 từ tự nhiên (*mèo kêu meo meo, bé ăn chuối*).
    - **30–36 tháng**: Câu ngắn giao tiếp, chào hỏi lễ phép và hỏi đáp đời sống.
 
-2. **Sách tranh biết nói (52 thẻ hình, 7 chủ đề)**
+2. **Sách tranh biết nói (92 thẻ hình, 12 chủ đề)**
    - Chủ đề: *Bạn động vật*, *Đồ ăn ngon*, *Xe & Đồ chơi*, *Gia đình & Cơ thể*, *Thiên nhiên*, **Bé làm gì?** (12 từ hành động: ăn, uống, ngủ, đi, chạy, ôm, vẫy tay…) và **Từ giao tiếp** (10 từ: nữa, hết, không, cho con, của con, cảm ơn, dạ, ú òa…) — những từ giúp bé chuyển từ "từ đơn" sang ghép cụm 2 từ.
+   - Mở rộng cho bé lớn hơn: *Quần áo* (8), *Đồ trong nhà* (12), *Cảm xúc* (7), *Màu sắc* (8), *Số đếm* 1–5. Trò chơi chỉ hỏi cảm xúc và màu sắc từ 24 tháng, số đếm từ 30 tháng.
    - Câu mẫu theo độ tuổi: 18–24 tháng 1–3 từ, 24–30 tháng 2–4 từ, 30–36 tháng 3–6 từ (chỉ dài hơn khả năng của bé một chút).
    - Nút **Nghe lại**, **Nói chậm từng tiếng**, và **Bé nói nhé** với sóng âm trực quan + chế độ **Echo phát lại giọng bé** (luôn khen ngợi mọi nỗ lực phát âm, không bao giờ báo sai gắt).
+   - Nhận dạng có xét dấu thanh: nói đúng cả dấu mới ghi "nói đúng từ", lệch dấu (*bó / bò*) thì khen "gần giống" và mời nghe lại.
 
 3. **Nghe & Tìm bạn (Không áp lực, không báo sai)**
    - Rèn luyện hiểu ngôn ngữ trước khi nói, hướng dẫn nhẹ nhàng khi bé chạm nhầm và mời bé nhắc lại từ khi chọn đúng.
+   - **Ôn từ thông minh**: ưu tiên từ bé chưa nói được và từ hay nhầm; từ đã quen giãn dần 1 → 3 → 7 → 14 ngày rồi hỏi lại. Không bày hình dễ lẫn trong cùng một câu (hỏi màu đỏ thì không có quả táo).
 
 4. **Chuyện nhỏ mỗi ngày (4 bức tranh màu nước tương tác)**
    - *Buổi sáng của bé*, *Đi công viên chơi*, *Giờ ăn ngon miệng*, *Giờ đi ngủ êm dịu*.
@@ -44,8 +47,9 @@
    - **Từ ngữ theo vùng miền**: Giữ nguyên / Miền Bắc (bố, lợn, bát, cốc, quả) / Miền Nam (ba, heo, chén, ly, trái, trái banh).
    - **Khi nào nên đưa bé đi khám?**: các dấu hiệu nên hỏi bác sĩ hoặc chuyên viên âm ngữ trị liệu theo từng mốc tuổi.
    - **Phòng thu giọng Ba Mẹ**: Ba mẹ tự thu âm giọng thật cho từng thẻ hình (lưu cục bộ bằng IndexedDB, hoạt động offline, không tải dữ liệu lên máy chủ).
-   - **Nhật ký những từ đầu tiên**: Đánh dấu các từ bé đã bắt đầu nói được & xem mốc phát triển ngôn ngữ tham khảo.
-   - **Hẹn giờ Bạn Gấu buồn ngủ**: Nhắc bé dừng chơi êm dịu sau 10 / 15 / 20 phút.
+   - **Nhật ký những từ đầu tiên**: Đánh dấu các từ bé đã bắt đầu nói được, tự ghi ngày và xếp theo tháng & xem mốc phát triển ngôn ngữ tham khảo.
+   - **Sao lưu & khôi phục**: xuất giọng thu, file bài hát, nhật ký, bài hát tự thêm và cài đặt ra một file `.bibo`, mở lại trên máy khác. API Key không nằm trong file.
+   - **Hẹn giờ Bạn Gấu buồn ngủ**: Nhắc bé dừng chơi êm dịu sau 10 / 15 / 20 phút nhìn màn hình (không tính lúc nghe ở chế độ Chỉ Nghe). Tải lại trang vẫn nhớ giờ, chơi thêm 5 phút phải qua cổng Ba Mẹ, bé nghỉ đủ 30 phút thì tính lại từ đầu.
 
 ## Giọng Google Cloud Text-to-Speech
 
@@ -56,10 +60,14 @@ Vì khóa nằm trong trình duyệt, hãy giới hạn nó trong Google Cloud C
 - **Application restrictions** → *Websites* → chỉ tên miền đang chạy app.
 - Đặt hạn mức (quota) hoặc cảnh báo ngân sách để tránh phát sinh chi phí.
 
+## Máy chưa có giọng tiếng Việt
+
+App chỉ đọc bằng giọng tiếng Việt, không lấy giọng nước ngoài đọc thay. Nếu máy chưa có giọng, app nhắc Ba Mẹ và hiện cách bật trong **Góc Ba Mẹ → Cài đặt & Giọng đọc**; giọng Ba Mẹ tự thu và giọng AI vẫn dùng bình thường.
+
 ## Chạy ứng dụng tại máy
 
 ```bash
 npm run dev
 ```
 
-Mở trình duyệt tại `http://localhost:4173`. Chạy kiểm thử (bộ hiểu câu, nội dung, vùng miền): `npm test`. Trên điện thoại (iOS/Android), có thể chọn **"Thêm vào màn hình chính" (Add to Home Screen)** để dùng như ứng dụng cài đặt sẵn.
+Mở trình duyệt tại `http://localhost:4173`. Chạy kiểm thử (bộ hiểu câu, nội dung, vùng miền, sao lưu, hẹn giờ, ôn từ, file offline): `npm test`. Phông chữ Nunito và Baloo 2 đi kèm app theo giấy phép SIL OFL 1.1 (`assets/fonts/OFL-*.txt`). Trên điện thoại (iOS/Android), có thể chọn **"Thêm vào màn hình chính" (Add to Home Screen)** để dùng như ứng dụng cài đặt sẵn.

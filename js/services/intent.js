@@ -139,7 +139,51 @@ const VOCAB_ALIASES = {
   camon: ['cảm ơn ạ', 'con cảm ơn', 'nói cảm ơn'],
   da: ['dạ', 'vâng ạ', 'dạ vâng'],
   uoa: ['ú òa', 'u òa', 'trốn tìm'],
-  giup: ['giúp con', 'giúp với']
+  giup: ['giúp con', 'giúp với'],
+  // Quần áo & đồ trong nhà — bỏ các chữ dễ nằm trong từ khác khi đứng một mình ("tất cả", "sách tranh", "ô tô")
+  ao: ['áo', 'cái áo', 'mặc áo'],
+  quan: ['quần', 'cái quần', 'mặc quần'],
+  mu: ['mũ', 'nón', 'cái mũ', 'đội mũ', 'đội nón'],
+  giay: ['giày', 'đôi giày', 'đi giày', 'mang giày'],
+  dep: ['dép', 'đôi dép', 'đi dép', 'lẹp xẹp'],
+  tat: ['đôi tất', 'đi tất', 'đôi vớ', 'mang vớ', 'vớ'],
+  vaydam: ['váy', 'cái váy', 'mặc váy', 'đầm'],
+  balo: ['ba lô', 'balo', 'cặp sách'],
+  giuong: ['giường', 'cái giường'],
+  ghe: ['ghế', 'cái ghế'],
+  cua: ['cửa', 'cái cửa', 'cánh cửa', 'mở cửa'],
+  den: ['đèn', 'cái đèn', 'bật đèn', 'bóng đèn'],
+  thia: ['thìa', 'muỗng', 'cái thìa', 'cái muỗng'],
+  bat: ['bát', 'chén', 'cái bát', 'cái chén'],
+  coc: ['cốc', 'ly', 'cái cốc', 'cái ly'],
+  dongho: ['đồng hồ', 'tích tắc'],
+  sach: ['quyển sách', 'cuốn sách', 'đọc sách'],
+  butmau: ['bút màu', 'bút chì màu', 'tô màu'],
+  chiakhoa: ['chìa khóa', 'chìa khoá', 'leng keng'],
+  caio: ['cái ô', 'cây dù', 'che ô', 'che dù', 'che mưa'],
+  // Cảm xúc
+  vui: ['vui', 'vui vẻ', 'vui quá'],
+  buon: ['buồn', 'buồn quá', 'bé khóc'],
+  gian: ['giận', 'tức giận', 'cáu'],
+  so: ['sợ', 'sợ hãi', 'sợ quá'],
+  dau: ['đau', 'bị đau', 'đau quá'],
+  met: ['mệt', 'mệt quá'],
+  yeu: ['yêu', 'thương', 'yêu lắm'],
+  // Màu sắc
+  maudo: ['màu đỏ', 'đỏ'],
+  mauvang: ['màu vàng'],
+  mauxanhla: ['màu xanh lá', 'xanh lá', 'xanh lá cây', 'màu xanh'],
+  mauxanhduong: ['màu xanh dương', 'xanh dương', 'xanh da trời', 'màu xanh da trời'],
+  maucam: ['màu cam'],
+  mauhong: ['màu hồng'],
+  mautrang: ['màu trắng'],
+  mauden: ['màu đen'],
+  // Số đếm — không nhận "một", "hai", "ba" đứng riêng ("kể một truyện", "ba ơi")
+  so1: ['số một', 'số 1'],
+  so2: ['số hai', 'số 2'],
+  so3: ['số ba', 'số 3'],
+  so4: ['số bốn', 'số 4'],
+  so5: ['số năm', 'số 5']
 };
 
 const VOCAB_ENTITIES = VOCABULARY.map((v) => ({
@@ -155,7 +199,12 @@ const CATEGORY_ALIASES = {
   family: ['gia đình', 'cơ thể', 'người thân', 'bộ phận cơ thể'],
   nature: ['thiên nhiên', 'thời tiết', 'bầu trời', 'cây cối'],
   actions: ['hành động', 'động từ', 'bé làm gì', 'việc hằng ngày'],
-  social: ['từ giao tiếp', 'giao tiếp', 'lễ phép', 'chào hỏi cảm ơn']
+  social: ['từ giao tiếp', 'giao tiếp', 'lễ phép', 'chào hỏi cảm ơn'],
+  clothes: ['quần áo', 'trang phục', 'đồ mặc'],
+  home: ['đồ trong nhà', 'đồ dùng', 'đồ gia dụng', 'đồ đạc'],
+  feelings: ['cảm xúc', 'tâm trạng'],
+  colors: ['màu sắc', 'các màu', 'học màu', 'nhận biết màu'],
+  numbers: ['số đếm', 'đếm số', 'tập đếm', 'học đếm', 'con số', 'chữ số']
 };
 
 const CATEGORY_ENTITIES = CATEGORIES.map((c) => ({
@@ -296,6 +345,7 @@ function extractSayText(raw) {
 function matchBySound(prepared) {
   let best = null;
   for (const v of VOCABULARY) {
+    if (v.noise === false) continue;
     const sound = String(v.sound || '').replace(/[!.]/g, '').trim();
     if (!sound) continue;
     const score = aliasScore(prepared, sound);

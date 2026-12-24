@@ -1,6 +1,6 @@
 {
   "name": "bi-bo-hoc-noi-tu-nhien",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Bi Bô - Ứng dụng học nói tiếng Việt tự nhiên cho bé từ 18 tháng đến 3 tuổi",
   "private": true,
   "type": "module",

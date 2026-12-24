@@ -5,9 +5,10 @@
 
 import { getStageMeta } from './data/curriculum.js';
 import { loadState } from './services/storage.js';
-import { playSfx, speakText, stopSpeaking } from './services/audio.js';
+import { playSfx, scheduleSpeech, speakText, stopSpeaking } from './services/audio.js';
 import { stopActiveListening } from './services/voice.js';
 import { applyDialect } from './services/dialect.js';
+import { addUsage, EMPTY_USAGE, extendUsage, isTimeUp, loadUsage, refreshUsage, saveUsage } from './services/screenTime.js';
 import { renderHomeView } from './views/home.js';
 import { renderCardsView } from './views/cards.js';
 import { renderListenGameView } from './views/listenGame.js';
@@ -27,6 +28,8 @@ const toastBanner = document.getElementById('toast-banner');
 // Parent Gate Modal Elements
 const gateModal = document.getElementById('parent-gate-modal');
 const gateCloseBtn = document.getElementById('parent-gate-close');
+const gateTitle = document.getElementById('parent-gate-title');
+const gateDesc = document.getElementById('parent-gate-desc');
 const holdBtn = document.getElementById('parent-hold-btn');
 const holdFill = document.getElementById('parent-hold-fill');
 const holdText = document.getElementById('parent-hold-text');
@@ -41,15 +44,17 @@ const bedtimeExtendBtn = document.getElementById('bedtime-extend-btn');
 let currentView = 'home';
 let currentCleanup = null;
 let toastTimer = null;
-let screenTimerId = null;
+/** Màn hình đang mở tự khai báo cách tạm dừng (truyện, bài hát…) để hết giờ thì im hẳn */
+let pauseCurrentView = null;
+let isListenOnly = false;
 
-function showToast(message) {
+function showToast(message, durationMs = 2800) {
   toastBanner.textContent = message;
   toastBanner.classList.add('is-visible');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     toastBanner.classList.remove('is-visible');
-  }, 2800);
+  }, durationMs);
 }
 
 function spawnStars(x, y, count = 6) {
@@ -83,6 +88,8 @@ async function navigate(viewName, params = {}) {
     currentCleanup();
     currentCleanup = null;
   }
+  pauseCurrentView = null;
+  isListenOnly = false;
   stopActiveListening();
   stopSpeaking();
 
@@ -99,8 +106,14 @@ async function navigate(viewName, params = {}) {
     showToast,
     spawnStars,
     onStageChanged: () => updateHeaderUI(),
-    onTimerChanged: (mins) => scheduleBedtimeTimer(mins),
-    onPreviewBedtime: () => showBedtimeOverlay(),
+    onTimerChanged: () => resetScreenTime(),
+    onPreviewBedtime: () => showBedtimeOverlay({ preview: true }),
+    onPause: (fn) => {
+      pauseCurrentView = fn;
+    },
+    onListenOnlyChange: (on) => {
+      isListenOnly = on;
+    },
     openParentGate: () => openParentGate(),
     params: params || {}
   };
@@ -180,11 +193,19 @@ mathChoicesEl.addEventListener('click', (e) => {
   }, 2000);
 });
 
-function openParentGate() {
-  if (currentView === 'parents') {
+const GATE_TITLE = gateTitle.textContent;
+const GATE_DESC = gateDesc.textContent;
+let onGateUnlocked = null;
+
+/** Mở cổng cho một việc của Ba Mẹ (mặc định: vào Góc Ba Mẹ) */
+function openParentGate({ title = GATE_TITLE, desc = GATE_DESC, onUnlock = null } = {}) {
+  if (!onUnlock && currentView === 'parents') {
     navigate('home');
     return;
   }
+  onGateUnlocked = onUnlock;
+  gateTitle.textContent = title;
+  gateDesc.textContent = desc;
   resetHoldGate();
   newMathQuestion();
   gateModal.classList.remove('hidden');
@@ -192,13 +213,16 @@ function openParentGate() {
 
 function closeParentGate() {
   resetHoldGate();
+  onGateUnlocked = null;
   gateModal.classList.add('hidden');
 }
 
 function unlockParents() {
+  const action = onGateUnlocked;
   closeParentGate();
   playSfx('tap');
-  navigate('parents');
+  if (action) action();
+  else navigate('parents');
 }
 
 function beginHold(e) {
@@ -226,22 +250,72 @@ gateModal.addEventListener('click', (e) => {
 });
 
 /* ---------- Screen-Time Gentle Wind-Down Timer ---------- */
-function showBedtimeOverlay() {
+const TICK_MS = 1000;
+const SAVE_EVERY_MS = 5000;
+const EXTEND_LABEL = bedtimeExtendBtn.textContent;
+const WAVE_LABEL = bedtimeWaveBtn.textContent;
+
+let usage = loadUsage();
+let lastTickAt = Date.now();
+let lastSavedAt = 0;
+let isBedtimePreview = false;
+
+const isBedtimeShown = () => !bedtimeOverlay.classList.contains('hidden');
+
+function showBedtimeOverlay({ preview = false } = {}) {
+  isBedtimePreview = preview;
+  closeParentGate();
+  if (pauseCurrentView) pauseCurrentView();
   stopActiveListening();
   stopSpeaking();
+  bedtimeWaveBtn.textContent = WAVE_LABEL;
+  bedtimeExtendBtn.textContent = preview ? 'Đóng xem trước' : EXTEND_LABEL;
   bedtimeOverlay.classList.remove('hidden');
   playSfx('lullaby');
-  setTimeout(() => {
+  scheduleSpeech(450, () => {
     speakText('Bạn Gấu buồn ngủ rồi! Hẹn bé ngày mai mình lại cùng tập nói nhé! Chào tạm biệt bé yêu.');
-  }, 450);
+  });
 }
 
-function scheduleBedtimeTimer(minutes) {
-  clearTimeout(screenTimerId);
-  screenTimerId = null;
-  if (!minutes || minutes <= 0) return;
-  screenTimerId = setTimeout(showBedtimeOverlay, minutes * 60 * 1000);
+function hideBedtimeOverlay() {
+  stopSpeaking();
+  bedtimeOverlay.classList.add('hidden');
+  isBedtimePreview = false;
 }
+
+function resetScreenTime() {
+  usage = { ...EMPTY_USAGE };
+  saveUsage(usage);
+}
+
+function tickScreenTime() {
+  const now = Date.now();
+  const elapsed = now - lastTickAt;
+  lastTickAt = now;
+
+  // Bé nghỉ đủ 30 phút: tính lại từ đầu và cho chơi tiếp
+  if (usage.usedMs > 0 && refreshUsage(usage, now).usedMs === 0) {
+    resetScreenTime();
+    if (isBedtimeShown() && !isBedtimePreview) hideBedtimeOverlay();
+  }
+
+  const limit = loadState().timerMinutes;
+  if (!limit || isBedtimeShown() || isListenOnly || document.visibilityState !== 'visible') return;
+
+  if (!isTimeUp(usage, limit)) usage = addUsage(usage, now, elapsed);
+  const timeUp = isTimeUp(usage, limit);
+  if (timeUp || now - lastSavedAt >= SAVE_EVERY_MS) {
+    saveUsage(usage);
+    lastSavedAt = now;
+  }
+  if (timeUp) showBedtimeOverlay();
+}
+
+window.addEventListener('pagehide', () => saveUsage(usage));
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') saveUsage(usage);
+  else lastTickAt = Date.now();
+});
 
 bedtimeWaveBtn.addEventListener('click', () => {
   playSfx('lullaby');
@@ -251,10 +325,20 @@ bedtimeWaveBtn.addEventListener('click', () => {
 });
 
 bedtimeExtendBtn.addEventListener('click', () => {
-  bedtimeOverlay.classList.add('hidden');
-  bedtimeWaveBtn.textContent = '👋 Chào bạn Gấu nhé!';
-  scheduleBedtimeTimer(5);
-  showToast('Đã gia hạn thêm 5 phút chơi cùng bé.');
+  if (isBedtimePreview) {
+    hideBedtimeOverlay();
+    return;
+  }
+  openParentGate({
+    title: 'Cho bé chơi thêm 5 phút?',
+    desc: 'Ba Mẹ giữ nút bên dưới để đồng ý.',
+    onUnlock: () => {
+      usage = extendUsage(loadState().timerMinutes, Date.now());
+      saveUsage(usage);
+      hideBedtimeOverlay();
+      showToast('Đã gia hạn thêm 5 phút chơi cùng bé.');
+    }
+  });
 });
 
 /* ---------- Global Top Bar Navigation ---------- */
@@ -276,6 +360,14 @@ if ('speechSynthesis' in window) {
   };
 }
 
+// Máy không có giọng tiếng Việt: nhắc Ba Mẹ, tối đa mỗi phút một lần
+let lastVoiceHintAt = 0;
+window.addEventListener('bibo:missing-vi-voice', () => {
+  if (Date.now() - lastVoiceHintAt < 60000) return;
+  lastVoiceHintAt = Date.now();
+  showToast('Máy chưa có giọng đọc tiếng Việt. Ba Mẹ mở Góc Ba Mẹ để xem cách bật nhé.', 6000);
+});
+
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -285,5 +377,6 @@ if ('serviceWorker' in navigator) {
 // Khởi chạy ứng dụng
 const initialState = loadState();
 applyDialect(initialState.dialect);
-scheduleBedtimeTimer(initialState.timerMinutes);
 navigate('home');
+setInterval(tickScreenTime, TICK_MS);
+tickScreenTime();

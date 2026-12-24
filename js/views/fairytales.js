@@ -26,11 +26,13 @@ import {
   getActiveVoiceInfo,
   getLastAiVoiceError,
   getVietnameseVoices,
+  hasDeviceVietnameseVoice,
   isAmbientLullabyPlaying,
   playBlob,
   playSfx,
   prefetchAiParagraph,
   releaseWakeLock,
+  scheduleSpeech,
   scoreVietnameseVoice,
   speakNaturalParagraph,
   speakText,
@@ -56,7 +58,7 @@ function pageRecordingKey(storyId, idx) {
   return `ft_${storyId}_p${idx}`;
 }
 
-export function renderFairyTalesView(container, { spawnStars, showToast, params = {} }) {
+export function renderFairyTalesView(container, { spawnStars, showToast, onPause, onListenOnlyChange, params = {} }) {
   let activeFilter = FAIRYTALE_FILTERS.some((f) => f.id === params.filter) ? params.filter : 'all';
   let activeStoryId = FAIRY_TALES.some((s) => s.id === params.storyId) ? params.storyId : null;
   let pageIndex = 0;
@@ -71,6 +73,7 @@ export function renderFairyTalesView(container, { spawnStars, showToast, params 
   let isBlackoutMode = false;
   let blackoutEl = null;
   let blackoutHoldInterval = null;
+  let isDisposed = false;
 
   const stopMic = () => {
     stopActiveListening();
@@ -141,6 +144,7 @@ export function renderFairyTalesView(container, { spawnStars, showToast, params 
 
   function exitBlackoutMode() {
     isBlackoutMode = false;
+    onListenOnlyChange?.(false);
     clearInterval(blackoutHoldInterval);
     blackoutHoldInterval = null;
     releaseWakeLock();
@@ -153,6 +157,7 @@ export function renderFairyTalesView(container, { spawnStars, showToast, params 
   function enterBlackoutMode(story) {
     unlockBackgroundAudio();
     isBlackoutMode = true;
+    onListenOnlyChange?.(true);
     acquireWakeLock();
 
     if (blackoutEl) blackoutEl.remove();
@@ -341,25 +346,28 @@ export function renderFairyTalesView(container, { spawnStars, showToast, params 
         await waitMs(280);
         if (!stillActive()) return;
         updateParagraphHighlight(0);
-        await playBlob(parentBlob);
+        const played = await playBlob(parentBlob);
         if (!stillActive()) return;
         updateParagraphHighlight(-1);
 
-        if (autoContinue) {
-          await advanceAutoStory(story, myToken);
+        // Máy này không đọc được bản thu (khác định dạng, vd chép từ máy khác) → kể bằng giọng đọc bên dưới
+        if (played) {
+          if (autoContinue) {
+            await advanceAutoStory(story, myToken);
+            return;
+          }
+          isReading = false;
+          isAutoPlay = false;
+          clearMediaSession();
+          updatePlaybackButtons();
+          updateBlackoutUI();
           return;
         }
-        isReading = false;
-        isAutoPlay = false;
-        clearMediaSession();
-        updatePlaybackButtons();
-        updateBlackoutUI();
-        return;
+      } else {
+        playSfx(page.sfx || 'warm');
+        await waitMs(300);
+        if (!stillActive()) return;
       }
-
-      playSfx(page.sfx || 'warm');
-      await waitMs(300);
-      if (!stillActive()) return;
     }
 
     // 2. Kể tự nhiên theo từng câu & câu thoại (hoặc Giọng AI Neural nếu đã bật)
@@ -385,9 +393,9 @@ export function renderFairyTalesView(container, { spawnStars, showToast, params 
         shouldContinue: stillActive
       });
       if (!stillActive()) return;
-      if (!ok && !('speechSynthesis' in window)) {
+      if (!ok && !hasDeviceVietnameseVoice()) {
         if (showToast) {
-          showToast('Thiết bị chưa hỗ trợ giọng đọc tự động — ba mẹ có thể bấm "Ba Mẹ tự đọc" nhé!');
+          showToast('Máy chưa có giọng đọc tiếng Việt. Ba Mẹ đọc cho bé, hoặc mở Góc Ba Mẹ xem cách bật nhé!', 6000);
         }
         stopNarration();
         updateParagraphHighlight(-1);
@@ -862,11 +870,11 @@ export function renderFairyTalesView(container, { spawnStars, showToast, params 
     if (isEnding && celebrateEnding) {
       playSfx('celebrate');
       spawnStars(window.innerWidth / 2, 220, 12);
-      setTimeout(() => {
+      scheduleSpeech(450, () => {
         speakNaturalParagraph(`Hết truyện ${story.shortTitle} rồi! ${story.ending.moral}`, {
           rateOverride: currentRate
         });
-      }, 450);
+      });
     }
 
     /* ---------- Wire Reader Top Bar Events ---------- */
@@ -1073,13 +1081,14 @@ export function renderFairyTalesView(container, { spawnStars, showToast, params 
         onDone: async ({ blob, error }) => {
           activeParentRecorder = null;
           isRecordingPage = false;
+          if (blob) await saveParentRecording(recKey, blob);
+          if (isDisposed) return; // Ba Mẹ đã sang màn hình khác: chỉ lưu, không vẽ lại
           if (error) {
             if (showToast) showToast(error);
             renderReader(false);
             return;
           }
           if (blob) {
-            await saveParentRecording(recKey, blob);
             playSfx('celebrate');
             if (showToast) showToast('Đã lưu giọng kể ấm áp của Ba Mẹ cho trang này!');
           }
@@ -1087,7 +1096,7 @@ export function renderFairyTalesView(container, { spawnStars, showToast, params 
         }
       });
 
-      if (!activeParentRecorder) {
+      if (!activeParentRecorder && !isDisposed) {
         isRecordingPage = false;
         renderReader(false);
       }
@@ -1135,9 +1144,9 @@ export function renderFairyTalesView(container, { spawnStars, showToast, params 
       updatePlaybackButtons();
       playSfx(page.sfx || 'sparkle');
       spawnStars(e.clientX || window.innerWidth / 2, e.clientY || 320, 4);
-      setTimeout(() => {
+      scheduleSpeech(220, () => {
         speakText(page.funPhrase, { rateOverride: currentRate, pitch: 1.02 });
-      }, 220);
+      });
     });
 
     // Toddler echo / speech interaction
@@ -1203,6 +1212,18 @@ export function renderFairyTalesView(container, { spawnStars, showToast, params 
     });
   }
 
+  // Hết giờ chơi: dừng kể ngay tại trang này, Ba Mẹ cho chơi thêm thì bấm kể tiếp
+  onPause?.(() => {
+    stopMic();
+    const echoBtn = container.querySelector('#btn-ft-echo');
+    if (echoBtn) echoBtn.textContent = '🎤 Bé nhắc theo';
+    stopPageRecorder();
+    stopNarration();
+    stopAmbientLullaby();
+    updateParagraphHighlight(-1);
+    updatePlaybackButtons();
+  });
+
   if (activeStoryId) {
     renderReader(false).then(() => {
       if (params.autoPlay) narratePage(getStoryById(activeStoryId), 0, true);
@@ -1212,6 +1233,7 @@ export function renderFairyTalesView(container, { spawnStars, showToast, params 
   }
 
   return () => {
+    isDisposed = true;
     document.removeEventListener('visibilitychange', handleVisibilityChange);
     exitBlackoutMode();
     stopMic();

@@ -8,9 +8,9 @@
   <title>Bi Bô — Học Nói Tự Nhiên Cho Bé (18 tháng – 3 tuổi)</title>
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-title" content="Bi Bô" />
+  <link rel="stylesheet" href="./styles/fonts.css" />
   <link rel="stylesheet" href="./styles/tokens.css" />
   <link rel="stylesheet" href="./styles/base.css" />
   <link rel="stylesheet" href="./styles/components.css" />
@@ -59,7 +59,7 @@
         <button id="parent-gate-close" class="modal-close-btn" aria-label="Đóng">✕</button>
         <p class="modal-eyebrow">Góc dành riêng cho Ba Mẹ</p>
         <h2 id="parent-gate-title" class="modal-title">Giữ nút bên dưới để mở</h2>
-        <p class="modal-desc">Cổng nhỏ giúp bé không vô tình bấm vào phần cài đặt và thu âm.</p>
+        <p id="parent-gate-desc" class="modal-desc">Cổng nhỏ giúp bé không vô tình bấm vào phần cài đặt và thu âm.</p>
         <div class="hold-gate-wrap">
           <button id="parent-hold-btn" class="hold-gate-btn" type="button">
             <span class="hold-gate-btn__fill" id="parent-hold-fill"></span>
@@ -76,12 +76,12 @@
     <!-- Gentle Sleepy Wind-Down Overlay (Screen-Time Protection) -->
     <div id="bedtime-overlay" class="bedtime-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="bedtime-title">
       <div class="bedtime-card">
-        <img src="./assets/images/mascot-sleepy.jpg" alt="Bạn Gấu Mây buồn ngủ" class="bedtime-card__img" />
+        <img src="./assets/images/mascot-sleepy.webp" alt="Bạn Gấu Mây buồn ngủ" class="bedtime-card__img" />
         <h2 id="bedtime-title" class="bedtime-card__title">Bạn Gấu buồn ngủ rồi!</h2>
         <p class="bedtime-card__desc">Mình đã chơi thật vui rồi. Hẹn bé ngày mai cùng tập nói tiếp nhé! Chào tạm biệt bạn Gấu nào.</p>
         <div class="bedtime-card__actions">
           <button id="bedtime-wave-btn" class="btn-primary-soft" type="button">👋 Chào bạn Gấu nhé!</button>
-          <button id="bedtime-extend-btn" class="text-link-btn" type="button">Ba Mẹ: Cho bé chơi thêm 5 phút</button>
+          <button id="bedtime-extend-btn" class="text-link-btn" type="button">🔒 Ba Mẹ: Cho bé chơi thêm 5 phút</button>
         </div>
       </div>
     </div>

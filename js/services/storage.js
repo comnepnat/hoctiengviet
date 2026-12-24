@@ -20,6 +20,9 @@ const DEFAULT_STATE = {
   aiVoiceId: 'nova',
   storyAmbientMusic: false,
   spokenWords: [],
+  spokenDates: {}, // { id từ: 'YYYY-MM-DD' } — ngày Ba Mẹ đánh dấu bé nói được
+  wordStats: {}, // { id từ: { streak, last } } — kết quả trò chơi Nghe & Tìm, để chọn từ cần ôn
+  lastBackupAt: '',
   readFairyTales: [],
   fairyBedtimeMode: false,
   fairyShortMode: null, // null = tự chọn theo độ tuổi (bản ngắn cho bé dưới 30 tháng)
@@ -90,13 +93,25 @@ export function saveAiApiKey(provider, key) {
   return saveState({ aiApiKeys: { ...state.aiApiKeys, [provider]: String(key || '').trim() } });
 }
 
+/** Ngày theo giờ của máy, dạng YYYY-MM-DD */
+function localDay(date = new Date()) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
 export function toggleSpokenWord(wordId) {
   const state = loadState();
-  const exists = state.spokenWords.includes(wordId);
-  const spokenWords = exists
-    ? state.spokenWords.filter((id) => id !== wordId)
-    : [...state.spokenWords, wordId];
-  return saveState({ spokenWords });
+  const spokenDates = { ...state.spokenDates };
+  if (state.spokenWords.includes(wordId)) {
+    delete spokenDates[wordId];
+    return saveState({ spokenWords: state.spokenWords.filter((id) => id !== wordId), spokenDates });
+  }
+  spokenDates[wordId] = localDay();
+  return saveState({ spokenWords: [...state.spokenWords, wordId], spokenDates });
+}
+
+export function saveWordStat(wordId, stat) {
+  return saveState({ wordStats: { ...loadState().wordStats, [wordId]: stat } });
 }
 
 export function markFairyTaleRead(storyId) {
@@ -127,7 +142,17 @@ function openAudioDB() {
   });
 }
 
+/** Xin trình duyệt đừng tự dọn dữ liệu của app khi máy đầy (không có quyền thì thôi, vẫn lưu bình thường) */
+function askToKeepData() {
+  try {
+    navigator.storage?.persist?.().catch(() => {});
+  } catch {
+    // ignore
+  }
+}
+
 export async function saveParentRecording(recordKey, blob) {
+  askToKeepData();
   const db = await openAudioDB();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, 'readwrite');
@@ -163,6 +188,18 @@ export async function deleteParentRecording(recordKey) {
   } catch {
     return false;
   }
+}
+
+/** Toàn bộ bản thu và file bài hát, để sao lưu */
+export async function getAllParentRecordings() {
+  const db = await openAudioDB();
+  return new Promise((resolve, reject) => {
+    const store = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME);
+    const keys = store.getAllKeys();
+    const blobs = store.getAll();
+    blobs.onsuccess = () => resolve(keys.result.map((key, i) => ({ key: String(key), blob: blobs.result[i] })));
+    blobs.onerror = () => reject(blobs.error);
+  });
 }
 
 export async function listParentRecordingIds() {

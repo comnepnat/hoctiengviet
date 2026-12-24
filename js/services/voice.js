@@ -6,7 +6,8 @@
  *   KHÔNG BAO GIỜ báo sai, luôn khen ngợi mọi nỗ lực phát âm của bé.
  */
 
-import { stopSpeaking, playBlob } from './audio.js';
+import { stopSpeaking, playBlob, scheduleSpeech } from './audio.js';
+import { matchSpokenWord } from './speechMatch.js';
 
 let activeCleanup = null;
 
@@ -17,26 +18,18 @@ export function stopActiveListening() {
   }
 }
 
-function normalizeVi(str) {
-  return (str || '')
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'd')
-    .replace(/[^a-z0-9\s]/g, ' ')
-    .trim();
-}
-
 /**
  * Lắng nghe bé tập nói trong tối đa ~3.2 giây
  * @param {Object} opts
  * @param {string} opts.targetWord Từ mục tiêu (vd: "Mèo")
+ * @param {string} opts.targetSound Tiếng kêu đi kèm (vd: "Meo meo!")
  * @param {boolean} opts.echoEnabled Phát lại giọng bé sau khi bé nói
  * @param {(level: number) => void} opts.onLevel Callback mức âm lượng [0..1]
- * @param {(result: { heardSound: boolean, matched: boolean, transcript: string, blob: Blob|null, error?: string }) => void} opts.onComplete
+ * @param {(result: { heardSound: boolean, match: 'word'|'sound'|'near'|'none', transcript: string, blob: Blob|null, error?: string }) => void} opts.onComplete
  */
 export async function startToddlerListening({
   targetWord = '',
+  targetSound = '',
   echoEnabled = true,
   durationMs = 3400,
   onLevel = () => {},
@@ -48,7 +41,7 @@ export async function startToddlerListening({
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     onComplete({
       heardSound: false,
-      matched: false,
+      match: 'none',
       transcript: '',
       blob: null,
       error: 'Trình duyệt chưa hỗ trợ micro. Ba mẹ hãy cùng bé nói to trực tiếp nhé!'
@@ -63,6 +56,7 @@ export async function startToddlerListening({
   let recognition = null;
   let timeoutId = null;
   let finished = false;
+  let cancelled = false;
 
   const chunks = [];
   let peakLevel = 0;
@@ -85,30 +79,20 @@ export async function startToddlerListening({
 
     const finalizeBlob = async (blob) => {
       if (stream) stream.getTracks().forEach((t) => t.stop());
-      if (audioCtx) audioCtx.close().catch(() => {});
-      activeCleanup = null;
-
-      const normTarget = normalizeVi(targetWord);
-      const normHeard = normalizeVi(transcript);
-      const matched = Boolean(
-        normTarget &&
-          normHeard &&
-          (normHeard.includes(normTarget) ||
-            normTarget.split(' ').some((tok) => tok.length > 1 && normHeard.includes(tok)))
-      );
+      if (audioCtx && audioCtx.state !== 'closed') audioCtx.close().catch(() => {});
+      if (cancelled) return;
+      if (activeCleanup === cleanup) activeCleanup = null;
 
       onComplete({
         heardSound: heardSound || Boolean(transcript),
-        matched,
+        match: matchSpokenWord({ word: targetWord, sound: targetSound, transcript }),
         transcript,
         blob
       });
 
       // Cho bé nghe lại chính giọng nói đáng yêu của mình
       if (echoEnabled && blob && (heardSound || transcript)) {
-        setTimeout(() => {
-          playBlob(blob);
-        }, 420);
+        scheduleSpeech(420, () => playBlob(blob));
       }
     };
 
@@ -127,8 +111,9 @@ export async function startToddlerListening({
     }
   };
 
-  activeCleanup = () => {
+  const cleanup = () => {
     finished = true;
+    cancelled = true;
     if (timeoutId) clearTimeout(timeoutId);
     if (rafId) cancelAnimationFrame(rafId);
     if (recognition) {
@@ -146,20 +131,28 @@ export async function startToddlerListening({
       }
     }
     if (stream) stream.getTracks().forEach((t) => t.stop());
-    if (audioCtx) audioCtx.close().catch(() => {});
+    if (audioCtx && audioCtx.state !== 'closed') audioCtx.close().catch(() => {});
   };
+  activeCleanup = cleanup;
 
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: true });
   } catch {
+    if (cancelled) return;
     activeCleanup = null;
     onComplete({
       heardSound: false,
-      matched: false,
+      match: 'none',
       transcript: '',
       blob: null,
       error: 'Ba mẹ hãy cho phép quyền Micro để Gấu lắng nghe giọng bé nhé!'
     });
+    return;
+  }
+
+  // Bé đã rời màn hình trong lúc máy đang mở micro → tắt micro ngay
+  if (cancelled) {
+    stream.getTracks().forEach((t) => t.stop());
     return;
   }
 
@@ -243,10 +236,23 @@ export async function startParentRecording({ maxMs = 4500, onDone = () => {} }) 
   }
 
   let stream = null;
+  let cancelled = false;
+  const cancelPending = () => {
+    cancelled = true;
+  };
+  activeCleanup = cancelPending;
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: true });
   } catch {
-    onDone({ blob: null, error: 'Cần cấp quyền Micro để thu âm giọng Ba Mẹ.' });
+    if (activeCleanup === cancelPending) activeCleanup = null;
+    onDone({ blob: null, error: cancelled ? null : 'Cần cấp quyền Micro để thu âm giọng Ba Mẹ.' });
+    return null;
+  }
+  if (activeCleanup === cancelPending) activeCleanup = null;
+  // Ba Mẹ đã rời màn hình trong lúc máy đang mở micro → tắt micro, không thu
+  if (cancelled) {
+    stream.getTracks().forEach((t) => t.stop());
+    onDone({ blob: null, error: null });
     return null;
   }
 
